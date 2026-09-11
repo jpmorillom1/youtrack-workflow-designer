@@ -1,0 +1,22 @@
+{
+  "name": "workflow-designer",
+  "title": "Workflow Designer",
+  "description": "A YouTrack app created with JavaScript",
+  "$schema": "https://json.schemastore.org/youtrack-app.json",
+  "vendor": {
+    "name": "VendorName",
+    "url": "https://vendor.com"
+  },
+  "icon": "icon.svg",
+  "widgets": [
+
+    {
+      "key": "workflow-designer",
+      "name": "Workflow-Designer",
+      "indexPath": "workflow-designer/index.html",
+      "extensionPoint": "PROJECT_SETTINGS",
+      "iconPath": "workflow-designer/widget-icon.svg",
+      "description": ""
+    }
+  ]
+}
