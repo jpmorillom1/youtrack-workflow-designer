@@ -1,7 +1,7 @@
 type AppAPI = {
   onRefresh?: () => void;
   onConfigure?: () => void;
-}
+};
 
 import type AlertType from '@jetbrains/ring-ui-built/components/alert/alert';
 import type {RequestParams} from '@jetbrains/ring-ui-built/components/http/http';
@@ -64,15 +64,14 @@ export interface EmbeddableWidgetAPI extends PluginEndpointAPILayer {
 
 export type HostAPI = PluginEndpointAPILayer;
 
-
 type YTAppInterface = {
   locale: string;
   entity?: {
     id: string;
-    type: 'user' | 'article' | 'ticket' | 'project' | 'app'
+    type: 'user' | 'article' | 'ticket' | 'project' | 'app';
   };
   register: (appApi?: AppAPI) => Promise<HostAPI | EmbeddableWidgetAPI>;
-}
+};
 
 declare global {
   const YTApp: YTAppInterface;

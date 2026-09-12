@@ -2,5 +2,71 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--ring-unit) * 2);
-  margin: calc(var(--ring-unit) / 2);
+  margin: calc(var(--ring-unit) * 2);
+}
+
+.widget__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ring-unit);
+}
+
+.widget__title {
+  margin: 0;
+  font: var(--ring-font-headline);
+}
+
+.widget__subtitle {
+  color: var(--ring-secondary-color);
+  font: var(--ring-font-smaller);
+}
+
+.widget__hint {
+  max-width: calc(var(--ring-unit) * 80);
+  margin: 0;
+  color: var(--ring-secondary-color);
+}
+
+.widget__error {
+  margin: 0;
+  color: var(--ring-error-color);
+}
+
+.widget__warnings {
+  margin: 0;
+  padding: calc(var(--ring-unit) * 1.5) calc(var(--ring-unit) * 4);
+  border-radius: var(--ring-border-radius);
+  background-color: var(--ring-warning-background-color);
+  color: var(--ring-text-color);
+  font: var(--ring-font-smaller);
+}
+
+.flow-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ring-unit);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-list__item {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--ring-unit) * 2);
+  padding: calc(var(--ring-unit) * 1.5) calc(var(--ring-unit) * 2);
+  border: 1px solid var(--ring-line-color);
+  border-radius: var(--ring-border-radius);
+  background-color: var(--ring-content-background-color);
+}
+
+.flow-list__name {
+  flex: 1;
+  font-weight: bold;
+}
+
+.flow-list__meta,
+.flow-list__initial {
+  color: var(--ring-secondary-color);
+  font: var(--ring-font-smaller);
 }

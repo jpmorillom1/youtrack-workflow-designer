@@ -1,22 +1,52 @@
-import React, {memo, useCallback} from 'react';
-import Button from '@jetbrains/ring-ui-built/components/button/button';
+import Loader from '@jetbrains/ring-ui-built/components/loader/loader';
 
-// Register widget in YouTrack. To learn more, see https://www.jetbrains.com/help/youtrack/devportal-apps/apps-host-api.html
-const host = await YTApp.register();
+import {FlowList} from './components/FlowList';
+import {WarningList} from './components/WarningList';
+import {MESSAGES} from './constants/messages.constants';
+import {useBootstrap} from './hooks/useBootstrap';
+import {useWorkflowConfigStore} from './stores/workflow-config.store';
 
-const AppComponent: React.FunctionComponent = () => {
-  const callBackend = useCallback(async () => {
-    const result = await host.fetchApp('backend/debug', {query: {test: '123'}});
-    // eslint-disable-next-line no-console -- Demo widget shows the sample backend response.
-    console.log('request result', result);
-  }, []);
+export const App = () => {
+  useBootstrap();
+
+  const status = useWorkflowConfigStore(state => state.status);
+  const error = useWorkflowConfigStore(state => state.error);
+  const warnings = useWorkflowConfigStore(state => state.warnings);
+  const config = useWorkflowConfigStore(state => state.config);
+  const configIssueId = useWorkflowConfigStore(state => state.configIssueId);
+  const configSummary = useWorkflowConfigStore(state => state.configSummary);
+
+  if (status === 'loading') {
+    return <Loader message={MESSAGES.loading} />;
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="widget">
+        <h1 className="widget__title">{MESSAGES.loadError}</h1>
+        <p className="widget__error">{error}</p>
+      </div>
+    );
+  }
+
+  if (status === 'missing' || !config) {
+    return (
+      <div className="widget">
+        <h1 className="widget__title">{MESSAGES.notFound}</h1>
+        <p className="widget__hint">{MESSAGES.notFoundHint(configSummary ?? '')}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="widget">
-      <Button primary onClick={callBackend}>{'Make HTTP Request'}</Button>
+      <header className="widget__header">
+        <h1 className="widget__title">{MESSAGES.flowsTitle}</h1>
+        <span className="widget__subtitle">{configIssueId}</span>
+      </header>
+
+      <WarningList warnings={warnings} />
+      <FlowList config={config} />
     </div>
   );
 };
-
-
-export const App = memo(AppComponent);
