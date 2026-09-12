@@ -1,22 +1,21 @@
 {
   "name": "workflow-designer",
   "title": "Workflow Designer",
-  "description": "A YouTrack app created with JavaScript",
+  "description": "Editor visual de flujos de estado por grupo, con roles por transición y mapeo de tipos de issue.",
   "$schema": "https://json.schemastore.org/youtrack-app.json",
   "vendor": {
-    "name": "VendorName",
-    "url": "https://vendor.com"
+    "name": "Jpap",
+    "url": "https://jpap.dev"
   },
   "icon": "icon.svg",
   "widgets": [
-
     {
       "key": "workflow-designer",
-      "name": "Workflow-Designer",
+      "name": "Workflow Designer",
       "indexPath": "workflow-designer/index.html",
       "extensionPoint": "PROJECT_SETTINGS",
       "iconPath": "workflow-designer/widget-icon.svg",
-      "description": ""
+      "description": "Diseña los flujos de estado del proyecto y los roles que pueden ejecutar cada transición."
     }
   ]
 }

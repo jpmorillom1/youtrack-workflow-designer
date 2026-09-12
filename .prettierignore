@@ -1,0 +1,12 @@
+dist
+node_modules
+package-lock.json
+*.zip
+src/api
+
+uqai-workflow-example.json
+uqai-code-conventions-front.md
+workflow-designer-spec.md
+state-guard.js
+state-machine.js
+poc.html

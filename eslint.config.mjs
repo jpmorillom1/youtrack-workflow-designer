@@ -1,64 +1,86 @@
-import { fixupConfigRules } from "@eslint/compat";
-import reactRefresh from "eslint-plugin-react-refresh";
-import globals from "globals";
-import tseslint from "typescript-eslint";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
+import {fixupConfigRules} from '@eslint/compat';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import js from '@eslint/js';
+import {FlatCompat} from '@eslint/eslintrc';
+import eslintConfigPrettier from 'eslint-config-prettier';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const compat = new FlatCompat({
   baseDirectory: __dirname,
   recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
+  allConfig: js.configs.all
 });
 
 export default tseslint.config(
-  { files: ["**/*.{js,cjs,ts,tsx}"] },
+  {files: ['**/*.{js,cjs,ts,tsx}']},
   {
-    ignores: ["**/dist", "eslint.config.mjs"],
+    ignores: ['**/dist', 'eslint.config.mjs', 'state-guard.js', 'state-machine.js']
   },
   ...fixupConfigRules(
     compat.extends(
-      "@jetbrains",
-      "@jetbrains/eslint-config/react",
-      "@jetbrains/eslint-config/browser",
-      "plugin:react-hooks/recommended",
-    ),
+      '@jetbrains',
+      '@jetbrains/eslint-config/react',
+      '@jetbrains/eslint-config/browser',
+      'plugin:react-hooks/recommended'
+    )
   ),
   ...tseslint.configs.recommended,
   {
     plugins: {
-      "react-refresh": reactRefresh,
+      'react-refresh': reactRefresh
     },
 
     languageOptions: {
       globals: {
-        ...globals.browser,
+        ...globals.browser
       },
 
-      parser: tseslint.parser,
+      parser: tseslint.parser
     },
 
     rules: {
-      "react-refresh/only-export-components": [
-        "warn",
+      'react-refresh/only-export-components': [
+        'warn',
         {
-          allowConstantExport: true,
-        },
+          allowConstantExport: true
+        }
       ],
-      "react/jsx-no-literals": "off"
+      'react/jsx-no-literals': 'off',
+      'react/react-in-jsx-scope': 'off',
+      'react/jsx-uses-react': 'off'
     }
   },
   {
-    files: ["src/*.js"],
+    files: ['src/*.js'],
+
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        ...globals.node
+      }
+    },
+
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off'
+    }
+  },
+  {
+    files: ['scripts/**/*.mjs'],
 
     languageOptions: {
       globals: {
-        ...globals.node,
-      },
+        ...globals.node
+      }
     },
+
+    rules: {
+      'no-console': 'off'
+    }
   },
+  eslintConfigPrettier
 );
