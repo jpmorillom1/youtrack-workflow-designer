@@ -1,26 +1,19 @@
-import type {BootstrapResponse} from '../models/bootstrap.model';
-import type {SaveResult} from '../models/save.model';
+import {BOOTSTRAP_ENDPOINT_PATH, SAVE_CONFIG_ENDPOINT_PATH} from '../constants/workflow.constants';
+import type {WorkflowBootstrapResponse} from '../models/workflow-bootstrap.model';
+import type {SaveConfigResult} from '../models/workflow-config-save.model';
 import type {WorkflowConfig} from '../models/workflow-config.model';
-import {ROLES_URL} from '../constants/workflow.constants';
-import {fetchApp, fetchYouTrack} from '../utils/host.utils';
+import type {YouTrackHost} from '../models/youtrack-host.model';
+import {fetchWorkflowConfigApp} from '../utils/youtrack-host.utils';
 
-interface NamedEntity {
-  name?: string;
-}
+export const getWorkflowBootstrap = (host: YouTrackHost): Promise<WorkflowBootstrapResponse> =>
+  fetchWorkflowConfigApp<WorkflowBootstrapResponse>(host, BOOTSTRAP_ENDPOINT_PATH);
 
-const isNonEmpty = (value: string | undefined): value is string => Boolean(value);
-
-export const getBootstrap = (): Promise<BootstrapResponse> => fetchApp<BootstrapResponse>('bootstrap');
-
-export const saveConfig = (config: WorkflowConfig, revision: string | null): Promise<SaveResult> =>
-  fetchApp<SaveResult>('config', {method: 'PUT', body: {config, revision}});
-
-export const getRoles = async (rolesInUse: string[]): Promise<string[]> => {
-  try {
-    const response = await fetchYouTrack<NamedEntity[]>(ROLES_URL);
-    const names = Array.isArray(response) ? response.map(entry => entry.name).filter(isNonEmpty) : [];
-    return names.length === 0 ? rolesInUse : [...new Set([...names, ...rolesInUse])].sort();
-  } catch {
-    return rolesInUse;
-  }
-};
+export const saveWorkflowConfig = (
+  host: YouTrackHost,
+  config: WorkflowConfig,
+  revision: string
+): Promise<SaveConfigResult> =>
+  fetchWorkflowConfigApp<SaveConfigResult>(host, SAVE_CONFIG_ENDPOINT_PATH, {
+    method: 'PUT',
+    body: {config, revision}
+  });

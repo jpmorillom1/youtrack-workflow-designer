@@ -32,13 +32,17 @@
   color: var(--ring-error-color);
 }
 
-.widget__warnings {
-  margin: 0;
-  padding: calc(var(--ring-unit) * 1.5) calc(var(--ring-unit) * 4);
+.warning-panel {
+  padding: calc(var(--ring-unit) * 1.5) calc(var(--ring-unit) * 2);
   border-radius: var(--ring-border-radius);
   background-color: var(--ring-warning-background-color);
   color: var(--ring-text-color);
   font: var(--ring-font-smaller);
+}
+
+.warning-panel__list {
+  margin: 0;
+  padding-left: calc(var(--ring-unit) * 2);
 }
 
 .flow-list {
@@ -73,6 +77,12 @@
 
 .save-bar {
   display: flex;
+  flex-direction: column;
+  gap: calc(var(--ring-unit) * 1.5);
+}
+
+.save-bar__actions {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--ring-unit) * 2);
@@ -84,10 +94,18 @@
 }
 
 .save-bar__errors {
-  margin: 0;
-  padding-left: calc(var(--ring-unit) * 2);
   color: var(--ring-error-color);
   font: var(--ring-font-smaller);
+}
+
+.save-bar__errors-title {
+  margin: 0 0 var(--ring-unit);
+  font-weight: bold;
+}
+
+.save-bar__errors ul {
+  margin: 0;
+  padding-left: calc(var(--ring-unit) * 2);
 }
 
 .save-summary {

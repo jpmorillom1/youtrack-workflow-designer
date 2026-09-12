@@ -52,7 +52,8 @@ export default tseslint.config(
       ],
       'react/jsx-no-literals': 'off',
       'react/react-in-jsx-scope': 'off',
-      'react/jsx-uses-react': 'off'
+      'react/jsx-uses-react': 'off',
+      'react/no-array-index-key': 'off'
     }
   },
   {

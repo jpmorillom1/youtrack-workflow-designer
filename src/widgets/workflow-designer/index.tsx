@@ -4,12 +4,15 @@ import '@jetbrains/ring-ui-built/components/style.css';
 import {ControlsHeightContext, ControlsHeight} from '@jetbrains/ring-ui-built/components/global/controls-height';
 
 import {App} from './App';
+import {YouTrackHostProvider} from './contexts/YouTrackHostProvider';
 import './app.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <ControlsHeightContext.Provider value={ControlsHeight.S}>
-      <App />
+      <YouTrackHostProvider>
+        <App />
+      </YouTrackHostProvider>
     </ControlsHeightContext.Provider>
   </React.StrictMode>
 );

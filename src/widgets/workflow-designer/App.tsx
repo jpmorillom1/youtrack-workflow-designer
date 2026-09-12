@@ -1,58 +1,27 @@
-import {useState} from 'react';
+import Loader from '@jetbrains/ring-ui-built/components/loader/loader';
 
-import {ConfigStatusMessage} from './components/ConfigStatusMessage';
-import {ConfirmSaveDialog} from './components/ConfirmSaveDialog';
-import {FlowList} from './components/FlowList';
-import {SaveBar} from './components/SaveBar';
-import {WarningList} from './components/WarningList';
+import {ConfigLoadErrorNotice} from './components/ConfigLoadErrorNotice';
+import {MissingConfigIssueNotice} from './components/MissingConfigIssueNotice';
 import {MESSAGES} from './constants/messages.constants';
-import {useBootstrap} from './hooks/useBootstrap';
-import {useSaveConfig} from './hooks/useSaveConfig';
+import {useWorkflowConfigLoader} from './hooks/useWorkflowConfigLoader';
+import {FlowsConfig} from './pages/flows-config/FlowsConfig';
 import {useWorkflowConfigStore} from './stores/workflow-config.store';
 
 export const App = () => {
-  const {reload} = useBootstrap();
-  const {saving, errors, result, summary, save, dismiss} = useSaveConfig(reload);
-  const [confirming, setConfirming] = useState(false);
+  const {loadWorkflowConfig} = useWorkflowConfigLoader();
+  const bootstrap = useWorkflowConfigStore(state => state.bootstrap);
 
-  const status = useWorkflowConfigStore(state => state.status);
-  const warnings = useWorkflowConfigStore(state => state.warnings);
-  const config = useWorkflowConfigStore(state => state.config);
-  const configIssueId = useWorkflowConfigStore(state => state.configIssueId);
-
-  const openConfirm = () => {
-    dismiss();
-    setConfirming(true);
-  };
-
-  const confirmSave = async () => {
-    setConfirming(false);
-    await save();
-  };
-
-  if (status !== 'ready' || !config) {
-    return <ConfigStatusMessage />;
+  if (bootstrap.status === 'loading') {
+    return <Loader message={MESSAGES.loading} />;
   }
 
-  return (
-    <div className="widget">
-      <header className="widget__header">
-        <h1 className="widget__title">{MESSAGES.flowsTitle}</h1>
-        <span className="widget__subtitle">{configIssueId}</span>
-      </header>
+  if (bootstrap.status === 'error') {
+    return <ConfigLoadErrorNotice error={bootstrap.error} />;
+  }
 
-      <WarningList warnings={warnings} />
-      <FlowList config={config} />
-      <SaveBar saving={saving} errors={errors} result={result} onSave={openConfirm} />
+  if (bootstrap.status === 'missing') {
+    return <MissingConfigIssueNotice configSummary={bootstrap.configSummary} />;
+  }
 
-      {confirming && summary && (
-        <ConfirmSaveDialog
-          summary={summary}
-          saving={saving}
-          onConfirm={confirmSave}
-          onCancel={() => setConfirming(false)}
-        />
-      )}
-    </div>
-  );
+  return <FlowsConfig loadedConfig={bootstrap} loadWorkflowConfig={loadWorkflowConfig} />;
 };

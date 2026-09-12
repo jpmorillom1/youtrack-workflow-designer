@@ -1,0 +1,43 @@
+import {CONFIG_JSON_INDENT} from '../constants/workflow.constants';
+import type {PendingSaveSummary} from '../models/workflow-config-save.model';
+import type {FlowDesigner, Transition, WorkflowConfig} from '../models/workflow-config.model';
+
+const isNonEmptyName = (name: string): boolean => name.trim().length > 0;
+
+export const serializeWorkflowConfig = (config: WorkflowConfig): string =>
+  JSON.stringify(config, null, CONFIG_JSON_INDENT);
+
+const collectStateNames = (transitions: Transition[], flowDesigner?: FlowDesigner): string[] => {
+  const stateNames = new Set<string>();
+  const addState = (stateName: string) => {
+    if (isNonEmptyName(stateName)) {
+      stateNames.add(stateName);
+    }
+  };
+
+  transitions.forEach(transition => {
+    addState(transition.from);
+    addState(transition.to);
+  });
+  Object.keys(flowDesigner?.layout ?? {}).forEach(addState);
+
+  return [...stateNames];
+};
+
+export const countStateNames = (transitions: Transition[], flowDesigner?: FlowDesigner): number =>
+  collectStateNames(transitions, flowDesigner).length;
+
+export const buildPendingSaveSummary = (
+  config: WorkflowConfig,
+  configIssueId: string,
+  storedConfigLength: number
+): PendingSaveSummary => {
+  const transitionsByFlow = Object.values(config.flows);
+  return {
+    configIssueId,
+    storedConfigLength,
+    projectedConfigLength: serializeWorkflowConfig(config).length,
+    flowCount: transitionsByFlow.length,
+    transitionCount: transitionsByFlow.reduce((total, transitions) => total + transitions.length, 0)
+  };
+};
