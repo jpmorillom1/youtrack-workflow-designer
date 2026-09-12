@@ -70,3 +70,37 @@
   color: var(--ring-secondary-color);
   font: var(--ring-font-smaller);
 }
+
+.save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--ring-unit) * 2);
+}
+
+.save-bar__result {
+  color: var(--ring-success-color);
+  font: var(--ring-font-smaller);
+}
+
+.save-bar__errors {
+  margin: 0;
+  padding-left: calc(var(--ring-unit) * 2);
+  color: var(--ring-error-color);
+  font: var(--ring-font-smaller);
+}
+
+.save-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--ring-unit) calc(var(--ring-unit) * 2);
+  margin: calc(var(--ring-unit) * 2) 0 0;
+}
+
+.save-summary dt {
+  color: var(--ring-secondary-color);
+}
+
+.save-summary dd {
+  margin: 0;
+}

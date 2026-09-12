@@ -17,6 +17,7 @@ export interface BootstrapResponse {
   config?: WorkflowConfig;
   meta: WorkflowMeta;
   revision?: string;
+  storedLength?: number;
   warnings?: string[];
   error?: string;
 }

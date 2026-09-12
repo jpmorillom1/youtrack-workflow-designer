@@ -15,6 +15,7 @@ interface WorkflowConfigState {
   config: WorkflowConfig | null;
   meta: WorkflowMeta | null;
   revision: string | null;
+  storedLength: number | null;
   roles: string[];
   dirty: boolean;
   applyBootstrap: (response: BootstrapResponse) => void;
@@ -33,7 +34,8 @@ const toConfigIssueRef = (response: BootstrapResponse) => ({
   configSummary: response.configSummary ?? null,
   configIssueId: response.configIssueId ?? null,
   configIssueProject: response.configIssueProject ?? null,
-  revision: response.revision ?? null
+  revision: response.revision ?? null,
+  storedLength: response.storedLength ?? null
 });
 
 const toLoadedState = (response: BootstrapResponse) => ({
@@ -57,6 +59,7 @@ export const useWorkflowConfigStore = create<WorkflowConfigState>(set => ({
   config: null,
   meta: null,
   revision: null,
+  storedLength: null,
   roles: [],
   dirty: false,
 

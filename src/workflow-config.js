@@ -1,7 +1,11 @@
 const FLOW_CONFIG_FIELD = 'Flow Config';
 const CONFIG_SUMMARY = 'PROJECT CONFIG';
 const TYPE_FIELD_NAMES = ['Type', 'Tipo', 'Issue Type', 'Tipo de incidencia'];
+const HTTP_BAD_REQUEST = 400;
+const HTTP_NOT_FOUND = 404;
+const HTTP_CONFLICT = 409;
 const HTTP_SERVER_ERROR = 500;
+const JSON_INDENT = 2;
 
 const validation = require('./workflow-validation');
 
@@ -122,7 +126,50 @@ function buildBootstrapResponse(project) {
 
   response.config = parsed.config;
   response.meta = readMeta(project, parsed.config);
+  response.storedLength = validation.cleanRawJson(issue.fields[FLOW_CONFIG_FIELD]).length;
   return response;
+}
+
+function saveConfig(ctx) {
+  const body = ctx.request.json();
+  const located = findConfigIssue();
+
+  if (!located.issue) {
+    fail(ctx, HTTP_NOT_FOUND, 'No se encontró el issue con summary "' + CONFIG_SUMMARY + '"');
+    return;
+  }
+
+  const issue = located.issue;
+  if (String(issue.updated) !== String(body.revision)) {
+    ctx.response.code = HTTP_CONFLICT;
+    ctx.response.json({error: 'conflict', current: buildBootstrapResponse(ctx.project)});
+    return;
+  }
+
+  const config = validation.normalizeConfig(body.config);
+  const result = validation.validateConfig(config, readMeta(ctx.project, config));
+  if (result.errors.length > 0) {
+    ctx.response.code = HTTP_BAD_REQUEST;
+    ctx.response.json({error: 'La configuración tiene errores', errors: result.errors});
+    return;
+  }
+
+  const serialized = JSON.stringify(config, null, JSON_INDENT);
+  issue.fields[FLOW_CONFIG_FIELD] = serialized;
+
+  ctx.response.json({
+    savedLength: serialized.length,
+    transitionCount: countTransitions(config),
+    warnings: result.warnings
+  });
+}
+
+function countTransitions(config) {
+  let total = 0;
+  Object.keys(config.flows).forEach(group => {
+    total += config.flows[group].length;
+  });
+  return total;
 }
 
 exports.httpHandler = {
@@ -137,6 +184,19 @@ exports.httpHandler = {
           ctx.response.json(buildBootstrapResponse(ctx.project));
         } catch (error) {
           fail(ctx, HTTP_SERVER_ERROR, 'Error al cargar la configuración: ' + String(error));
+        }
+      }
+    },
+    {
+      method: 'PUT',
+      path: 'config',
+      scope: 'project',
+      permissions: ['UPDATE_PROJECT'],
+      handle: function handleSaveConfig(ctx) {
+        try {
+          saveConfig(ctx);
+        } catch (error) {
+          fail(ctx, HTTP_SERVER_ERROR, 'Error al guardar la configuración: ' + String(error));
         }
       }
     }
