@@ -7,7 +7,10 @@ const isNonEmptyName = (name: string): boolean => name.trim().length > 0;
 export const serializeWorkflowConfig = (config: WorkflowConfig): string =>
   JSON.stringify(config, null, CONFIG_JSON_INDENT);
 
-const collectStateNames = (transitions: Transition[], flowDesigner?: FlowDesigner): string[] => {
+export const collectStateNames = (
+  stateConnections: Pick<Transition, 'from' | 'to'>[],
+  flowDesigner?: FlowDesigner
+): string[] => {
   const stateNames = new Set<string>();
   const addState = (stateName: string) => {
     if (isNonEmptyName(stateName)) {
@@ -15,9 +18,9 @@ const collectStateNames = (transitions: Transition[], flowDesigner?: FlowDesigne
     }
   };
 
-  transitions.forEach(transition => {
-    addState(transition.from);
-    addState(transition.to);
+  stateConnections.forEach(stateConnection => {
+    addState(stateConnection.from);
+    addState(stateConnection.to);
   });
   Object.keys(flowDesigner?.layout ?? {}).forEach(addState);
 

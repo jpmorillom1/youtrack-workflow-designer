@@ -2,8 +2,9 @@ import {ValidationWarningList} from '../../components/ValidationWarningList';
 import {MESSAGES} from '../../constants/messages.constants';
 import {useWorkflowConfigEditor} from '../../hooks/useWorkflowConfigEditor';
 import type {LoadedConfigResponse, WorkflowBootstrapResponse} from '../../models/workflow-bootstrap.model';
+import {useWorkflowConfigStore} from '../../stores/workflow-config.store';
 import {ConfirmSaveConfigDialog} from './components/ConfirmSaveConfigDialog';
-import {FlowSummaryList} from './components/FlowSummaryList';
+import {FlowWorkspace} from './components/FlowWorkspace';
 import {SaveConfigToolbar} from './components/SaveConfigToolbar';
 
 interface FlowsConfigProps {
@@ -12,8 +13,10 @@ interface FlowsConfigProps {
 }
 
 export const FlowsConfig = ({loadedConfig, loadWorkflowConfig}: FlowsConfigProps) => {
+  const draftConfig = useWorkflowConfigStore(state => state.draftConfig) ?? loadedConfig.config;
   const {isSaving, errors, saveResult, pendingSaveSummary, isConfirmDialogOpen, requestSave, confirmSave, cancelSave} =
-    useWorkflowConfigEditor(loadedConfig, loadWorkflowConfig);
+    useWorkflowConfigEditor(loadedConfig, draftConfig, loadWorkflowConfig);
+  const hasUnsavedChanges = useWorkflowConfigStore(state => state.hasUnsavedChanges);
 
   return (
     <div className="widget">
@@ -23,8 +26,14 @@ export const FlowsConfig = ({loadedConfig, loadWorkflowConfig}: FlowsConfigProps
       </header>
 
       <ValidationWarningList warnings={loadedConfig.warnings} />
-      <FlowSummaryList config={loadedConfig.config} />
-      <SaveConfigToolbar isSaving={isSaving} errors={errors} saveResult={saveResult} onSave={requestSave} />
+      <FlowWorkspace config={draftConfig} />
+      <SaveConfigToolbar
+        isSaving={isSaving}
+        hasUnsavedChanges={hasUnsavedChanges}
+        errors={errors}
+        saveResult={saveResult}
+        onSave={requestSave}
+      />
 
       {isConfirmDialogOpen && (
         <ConfirmSaveConfigDialog

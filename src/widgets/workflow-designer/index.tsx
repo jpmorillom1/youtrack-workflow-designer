@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import '@jetbrains/ring-ui-built/components/style.css';
+import '@xyflow/react/dist/style.css';
 import {ControlsHeightContext, ControlsHeight} from '@jetbrains/ring-ui-built/components/global/controls-height';
 
 import {App} from './App';

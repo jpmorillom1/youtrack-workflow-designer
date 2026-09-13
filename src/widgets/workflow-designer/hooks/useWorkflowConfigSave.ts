@@ -5,6 +5,7 @@ import {CONFLICT_ERROR_CODE} from '../constants/workflow.constants';
 import {useYouTrackHost} from '../contexts/YouTrackHostContext';
 import type {LoadedConfigResponse, WorkflowBootstrapResponse} from '../models/workflow-bootstrap.model';
 import type {PendingSaveSummary, SaveConfigErrorPayload, SaveConfigResult} from '../models/workflow-config-save.model';
+import type {WorkflowConfig} from '../models/workflow-config.model';
 import {saveWorkflowConfig} from '../services/workflow-config.service';
 import {useWorkflowConfigStore} from '../stores/workflow-config.store';
 import {toErrorMessage} from '../utils/error.utils';
@@ -45,6 +46,7 @@ const detectTruncation = (reloaded: WorkflowBootstrapResponse | null, saveResult
 
 export const useWorkflowConfigSave = (
   loadedConfig: LoadedConfigResponse,
+  draftConfig: WorkflowConfig,
   loadWorkflowConfig: () => Promise<WorkflowBootstrapResponse | null>
 ) => {
   const host = useYouTrackHost();
@@ -53,14 +55,14 @@ export const useWorkflowConfigSave = (
   const [saveState, setSaveState] = useState<SaveConfigState>(IDLE_SAVE_STATE);
 
   const pendingSaveSummary = useMemo<PendingSaveSummary>(
-    () => buildPendingSaveSummary(loadedConfig.config, loadedConfig.configIssueId, loadedConfig.storedConfigLength),
-    [loadedConfig]
+    () => buildPendingSaveSummary(draftConfig, loadedConfig.configIssueId, loadedConfig.storedConfigLength),
+    [draftConfig, loadedConfig]
   );
 
   const saveConfig = useCallback(async () => {
     setSaveState({isSaving: true, errors: [], saveResult: null});
     try {
-      const saveResult = await saveWorkflowConfig(host, loadedConfig.config, loadedConfig.revision);
+      const saveResult = await saveWorkflowConfig(host, draftConfig, loadedConfig.revision);
       const reloaded = await loadWorkflowConfig();
       const truncationError = detectTruncation(reloaded, saveResult);
 
@@ -78,7 +80,7 @@ export const useWorkflowConfigSave = (
       }
       setSaveState({isSaving: false, errors: toSaveErrors(error), saveResult: null});
     }
-  }, [host, loadedConfig, loadWorkflowConfig, applyBootstrapResponse]);
+  }, [host, draftConfig, loadedConfig, loadWorkflowConfig, applyBootstrapResponse]);
 
   const dismissSaveFeedback = useCallback(() => setSaveState(IDLE_SAVE_STATE), []);
 
