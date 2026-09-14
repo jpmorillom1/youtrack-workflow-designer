@@ -4,7 +4,7 @@ import {ConfigLoadErrorNotice} from './components/ConfigLoadErrorNotice';
 import {MissingConfigIssueNotice} from './components/MissingConfigIssueNotice';
 import {MESSAGES} from './constants/messages.constants';
 import {useWorkflowConfigLoader} from './hooks/useWorkflowConfigLoader';
-import {FlowsConfig} from './pages/flows-config/FlowsConfig';
+import {WorkflowDesignerLayout} from './layouts/workflow-designer/WorkflowDesignerLayout';
 import {useWorkflowConfigStore} from './stores/workflow-config.store';
 
 export const App = () => {
@@ -23,5 +23,5 @@ export const App = () => {
     return <MissingConfigIssueNotice configSummary={bootstrap.configSummary} />;
   }
 
-  return <FlowsConfig loadedConfig={bootstrap} loadWorkflowConfig={loadWorkflowConfig} />;
+  return <WorkflowDesignerLayout loadedConfig={bootstrap} loadWorkflowConfig={loadWorkflowConfig} />;
 };

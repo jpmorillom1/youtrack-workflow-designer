@@ -1,48 +1,68 @@
-import {ValidationWarningList} from '../../components/ValidationWarningList';
+import Button from '@jetbrains/ring-ui-built/components/button/button';
+import {useState} from 'react';
+
 import {MESSAGES} from '../../constants/messages.constants';
-import {useWorkflowConfigEditor} from '../../hooks/useWorkflowConfigEditor';
-import type {LoadedConfigResponse, WorkflowBootstrapResponse} from '../../models/workflow-bootstrap.model';
+import {useFlowSelection} from '../../hooks/useFlowSelection';
+import type {WorkflowConfig} from '../../models/workflow-config.model';
 import {useWorkflowConfigStore} from '../../stores/workflow-config.store';
-import {ConfirmSaveConfigDialog} from './components/ConfirmSaveConfigDialog';
-import {FlowWorkspace} from './components/FlowWorkspace';
-import {SaveConfigToolbar} from './components/SaveConfigToolbar';
+import {CreateFlowDialog} from './components/CreateFlowDialog';
+import {FlowEditor} from './components/FlowEditor';
+import {FlowSelectorTabs} from './components/FlowSelectorTabs';
 
 interface FlowsConfigProps {
-  loadedConfig: LoadedConfigResponse;
-  loadWorkflowConfig: () => Promise<WorkflowBootstrapResponse | null>;
+  config: WorkflowConfig;
+  projectStateNames: string[];
 }
 
-export const FlowsConfig = ({loadedConfig, loadWorkflowConfig}: FlowsConfigProps) => {
-  const draftConfig = useWorkflowConfigStore(state => state.draftConfig) ?? loadedConfig.config;
-  const {isSaving, errors, saveResult, pendingSaveSummary, isConfirmDialogOpen, requestSave, confirmSave, cancelSave} =
-    useWorkflowConfigEditor(loadedConfig, draftConfig, loadWorkflowConfig);
-  const hasUnsavedChanges = useWorkflowConfigStore(state => state.hasUnsavedChanges);
+export const FlowsConfig = ({config, projectStateNames}: FlowsConfigProps) => {
+  const {selectedFlowName, selectFlow} = useFlowSelection(config);
+  const addFlow = useWorkflowConfigStore(state => state.addFlow);
+  const removeFlow = useWorkflowConfigStore(state => state.removeFlow);
+  const [isCreateFlowDialogOpen, setIsCreateFlowDialogOpen] = useState(false);
+
+  const openCreateFlowDialog = () => setIsCreateFlowDialogOpen(true);
+
+  const createFlow = (flowName: string) => {
+    addFlow(flowName);
+    selectFlow(flowName);
+    setIsCreateFlowDialogOpen(false);
+  };
 
   return (
-    <div className="widget">
-      <header className="widget__header">
-        <h1 className="widget__title">{MESSAGES.flowsTitle}</h1>
-        <span className="widget__subtitle">{loadedConfig.configIssueId}</span>
-      </header>
+    <section className="designer-section">
+      {selectedFlowName === null ? (
+        <div className="flow-empty">
+          <p className="widget__hint">{MESSAGES.emptyFlows}</p>
+          <Button primary onClick={openCreateFlowDialog}>
+            {MESSAGES.createFlow}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <FlowSelectorTabs
+            config={config}
+            selectedFlowName={selectedFlowName}
+            onFlowSelect={selectFlow}
+            onFlowCreateRequest={openCreateFlowDialog}
+            onFlowRemove={removeFlow}
+          />
+          <FlowEditor
+            key={selectedFlowName}
+            flowName={selectedFlowName}
+            transitions={config.flows[selectedFlowName]}
+            flowDesigner={config.designer[selectedFlowName]}
+            projectStateNames={projectStateNames}
+          />
+        </>
+      )}
 
-      <ValidationWarningList warnings={loadedConfig.warnings} />
-      <FlowWorkspace config={draftConfig} projectStateNames={loadedConfig.meta.states} />
-      <SaveConfigToolbar
-        isSaving={isSaving}
-        hasUnsavedChanges={hasUnsavedChanges}
-        errors={errors}
-        saveResult={saveResult}
-        onSave={requestSave}
-      />
-
-      {isConfirmDialogOpen && (
-        <ConfirmSaveConfigDialog
-          summary={pendingSaveSummary}
-          isSaving={isSaving}
-          onConfirm={confirmSave}
-          onCancel={cancelSave}
+      {isCreateFlowDialogOpen && (
+        <CreateFlowDialog
+          existingFlowNames={Object.keys(config.flows)}
+          onCreate={createFlow}
+          onCancel={() => setIsCreateFlowDialogOpen(false)}
         />
       )}
-    </div>
+    </section>
   );
 };

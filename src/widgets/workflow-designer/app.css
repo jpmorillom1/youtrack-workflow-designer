@@ -52,6 +52,61 @@ body {
   padding-left: calc(var(--ring-unit) * 2);
 }
 
+.designer-section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ring-unit) * 2);
+}
+
+.issue-type-table {
+  width: 100%;
+  max-width: calc(var(--ring-unit) * 100);
+  border-collapse: collapse;
+}
+
+.issue-type-table th {
+  padding: var(--ring-unit);
+  border-bottom: 1px solid var(--ring-line-color);
+  color: var(--ring-secondary-color);
+  font: var(--ring-font-smaller);
+  text-align: left;
+}
+
+.issue-type-table td {
+  padding: var(--ring-unit);
+  border-bottom: 1px solid var(--ring-line-color);
+  vertical-align: middle;
+}
+
+.issue-type-table__name {
+  display: block;
+}
+
+.issue-type-table__note {
+  display: block;
+  color: var(--ring-secondary-color);
+  font: var(--ring-font-smaller);
+}
+
+.issue-type-table__note--warning {
+  color: var(--ring-warning-color);
+}
+
+.issue-type-table__note--error {
+  color: var(--ring-error-color);
+}
+
+.json-editor .json-editor__input {
+  height: calc(var(--ring-unit) * 60);
+  font-family: var(--ring-font-family-monospace);
+  font-size: var(--ring-font-size-smaller);
+  white-space: pre;
+}
+
+.designer-tabs__content {
+  padding-top: calc(var(--ring-unit) * 2);
+}
+
 .flow-selector {
   display: flex;
   flex-direction: column;
@@ -416,34 +471,34 @@ body {
   gap: calc(var(--ring-unit) * 1.5);
 }
 
-.save-bar__actions {
+.action-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--ring-unit) * 2);
 }
 
-.save-bar__unsaved-changes {
+.action-bar__pending-changes {
   color: var(--ring-warning-color);
   font: var(--ring-font-smaller);
 }
 
-.save-bar__result {
+.action-bar__success {
   color: var(--ring-success-color);
   font: var(--ring-font-smaller);
 }
 
-.save-bar__errors {
+.error-message-list {
   color: var(--ring-error-color);
   font: var(--ring-font-smaller);
 }
 
-.save-bar__errors-title {
+.error-message-list__title {
   margin: 0 0 var(--ring-unit);
   font-weight: bold;
 }
 
-.save-bar__errors ul {
+.error-message-list ul {
   margin: 0;
   padding-left: calc(var(--ring-unit) * 2);
 }

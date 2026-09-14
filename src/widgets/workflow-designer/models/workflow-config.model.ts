@@ -27,6 +27,13 @@ export interface WorkflowConfig {
   designer: Record<string, FlowDesigner>;
 }
 
+export interface IssueTypeRow {
+  issueType: string;
+  flowName: string | null;
+  isInProject: boolean;
+  isFlowMissing: boolean;
+}
+
 export interface FlowReferences {
   issueTypes: string[];
   projectOverrideKeys: string[];

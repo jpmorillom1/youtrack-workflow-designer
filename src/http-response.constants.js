@@ -8,3 +8,4 @@ exports.ERROR_REVISION_CONFLICT = 'conflict';
 exports.ERROR_INVALID_CONFIG = 'invalid-config';
 exports.ERROR_BOOTSTRAP_FAILED = 'bootstrap-failed';
 exports.ERROR_SAVE_FAILED = 'save-failed';
+exports.ERROR_NORMALIZE_FAILED = 'normalize-failed';

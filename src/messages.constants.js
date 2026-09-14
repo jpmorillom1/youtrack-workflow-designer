@@ -4,6 +4,7 @@ exports.MESSAGES = {
   invalidConfig: 'La configuración tiene errores',
   bootstrapFailed: error => `Error al cargar la configuración: ${String(error)}`,
   saveFailed: error => `Error al guardar la configuración: ${String(error)}`,
+  normalizeFailed: error => `Error al normalizar la configuración: ${String(error)}`,
   duplicateConfigIssues: (matchCount, configIssueSummary, configIssueId) =>
     `Hay ${matchCount} issues con summary "${configIssueSummary}". Se está usando ${configIssueId}, ` +
     'el mismo que tomarían los workflow rules, pero conviene dejar solo uno.',

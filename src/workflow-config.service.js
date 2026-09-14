@@ -64,8 +64,14 @@ function saveConfig(project, requestBody) {
   };
 }
 
+function normalizeAndValidateConfig(requestBody) {
+  const config = normalizer.normalizeConfig(requestBody.config);
+  return {config: config, errors: validator.collectConfigErrors(config)};
+}
+
 exports.SAVE_OUTCOME_CONFIG_ISSUE_NOT_FOUND = SAVE_OUTCOME_CONFIG_ISSUE_NOT_FOUND;
 exports.SAVE_OUTCOME_REVISION_CONFLICT = SAVE_OUTCOME_REVISION_CONFLICT;
 exports.SAVE_OUTCOME_INVALID_CONFIG = SAVE_OUTCOME_INVALID_CONFIG;
 exports.buildBootstrapResponse = buildBootstrapResponse;
 exports.saveConfig = saveConfig;
+exports.normalizeAndValidateConfig = normalizeAndValidateConfig;

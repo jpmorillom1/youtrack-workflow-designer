@@ -1,12 +1,13 @@
 import Button from '@jetbrains/ring-ui-built/components/button/button';
 
+import {ErrorMessageList} from '../../../components/ErrorMessageList';
 import {MESSAGES} from '../../../constants/messages.constants';
 import type {SaveConfigResult} from '../../../models/workflow-config-save.model';
 
 interface SaveConfigToolbarProps {
   isSaving: boolean;
   hasUnsavedChanges: boolean;
-  errors: string[];
+  saveErrors: string[];
   saveResult: SaveConfigResult | null;
   onSave: () => void;
 }
@@ -14,34 +15,25 @@ interface SaveConfigToolbarProps {
 export const SaveConfigToolbar = ({
   isSaving,
   hasUnsavedChanges,
-  errors,
+  saveErrors,
   saveResult,
   onSave
 }: SaveConfigToolbarProps) => (
   <div className="save-bar">
-    <div className="save-bar__actions">
+    <div className="action-bar">
       <Button primary loader={isSaving} onClick={onSave}>
         {isSaving ? MESSAGES.saving : MESSAGES.save}
       </Button>
 
-      {hasUnsavedChanges && <span className="save-bar__unsaved-changes">{MESSAGES.unsavedChanges}</span>}
+      {hasUnsavedChanges && <span className="action-bar__pending-changes">{MESSAGES.unsavedChanges}</span>}
 
       {saveResult && (
-        <span className="save-bar__result">
+        <span className="action-bar__success">
           {MESSAGES.savedSummary(saveResult.savedLength, saveResult.transitionCount)}
         </span>
       )}
     </div>
 
-    {errors.length > 0 && (
-      <div className="save-bar__errors">
-        <p className="save-bar__errors-title">{MESSAGES.saveErrors}</p>
-        <ul>
-          {errors.map((error, index) => (
-            <li key={index}>{error}</li>
-          ))}
-        </ul>
-      </div>
-    )}
+    <ErrorMessageList title={MESSAGES.saveErrors} errorMessages={saveErrors} />
   </div>
 );

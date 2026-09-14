@@ -70,6 +70,19 @@ function handleSaveConfigRequest(context) {
   }
 }
 
+function handleNormalizeConfigRequest(context) {
+  try {
+    context.response.json(workflowConfigService.normalizeAndValidateConfig(context.request.json()));
+  } catch (error) {
+    respondWithError(
+      context,
+      httpConstants.HTTP_SERVER_ERROR,
+      httpConstants.ERROR_NORMALIZE_FAILED,
+      MESSAGES.normalizeFailed(error)
+    );
+  }
+}
+
 exports.httpHandler = {
   endpoints: [
     {
@@ -85,6 +98,13 @@ exports.httpHandler = {
       scope: 'project',
       permissions: ['UPDATE_PROJECT'],
       handle: handleSaveConfigRequest
+    },
+    {
+      method: 'POST',
+      path: 'normalize',
+      scope: 'project',
+      permissions: ['UPDATE_PROJECT'],
+      handle: handleNormalizeConfigRequest
     }
   ]
 };

@@ -16,6 +16,7 @@ import {
   updateTransition
 } from '../utils/flow-edit.utils';
 import {mergeSortedNames} from '../utils/name.utils';
+import {setIssueTypeFlow, setSuperRoles} from '../utils/workflow-config-edit.utils';
 
 export type WorkflowBootstrapState = {status: 'loading'} | WorkflowBootstrapResponse;
 
@@ -24,9 +25,16 @@ interface WorkflowConfigStoreState {
   draftConfig: WorkflowConfig | null;
   hasUnsavedChanges: boolean;
   roleNames: string[];
+  preferredFlowName: string | null;
+  jsonEditorText: string | null;
   applyBootstrapResponse: (response: WorkflowBootstrapResponse) => void;
   setLoadError: (message: string) => void;
   addRoleNames: (roleNames: string[]) => void;
+  setPreferredFlowName: (flowName: string) => void;
+  setJsonEditorText: (jsonEditorText: string | null) => void;
+  replaceDraftConfig: (config: WorkflowConfig) => void;
+  setIssueTypeFlow: (issueType: string, flowName: string | null) => void;
+  setSuperRoles: (roleNames: string[]) => void;
   updateStatePositions: (flowName: string, statePositions: StatePositions) => void;
   addFlow: (flowName: string) => void;
   removeFlow: (flowName: string) => void;
@@ -65,20 +73,40 @@ export const useWorkflowConfigStore = create<WorkflowConfigStoreState>((set, get
     draftConfig: null,
     hasUnsavedChanges: false,
     roleNames: [],
+    preferredFlowName: null,
+    jsonEditorText: null,
 
     applyBootstrapResponse: response =>
       set(state => ({
         bootstrap: response,
         draftConfig: response.status === 'ready' ? response.config : null,
         hasUnsavedChanges: false,
+        jsonEditorText: null,
         roleNames:
           response.status === 'ready' ? mergeSortedNames(state.roleNames, response.meta.rolesInUse) : state.roleNames
       })),
 
     setLoadError: message =>
-      set({bootstrap: {status: 'error', error: message}, draftConfig: null, hasUnsavedChanges: false}),
+      set({
+        bootstrap: {status: 'error', error: message},
+        draftConfig: null,
+        hasUnsavedChanges: false,
+        jsonEditorText: null
+      }),
 
     addRoleNames: roleNames => set(state => ({roleNames: mergeSortedNames(state.roleNames, roleNames)})),
+
+    setPreferredFlowName: flowName => set({preferredFlowName: flowName}),
+
+    setJsonEditorText: jsonEditorText => set({jsonEditorText}),
+
+    replaceDraftConfig: config =>
+      set(state => (state.draftConfig ? {draftConfig: config, hasUnsavedChanges: true, jsonEditorText: null} : state)),
+
+    setIssueTypeFlow: (issueType, flowName) =>
+      editDraftConfig(draftConfig => setIssueTypeFlow(draftConfig, issueType, flowName)),
+
+    setSuperRoles: roleNames => editDraftConfig(draftConfig => setSuperRoles(draftConfig, roleNames)),
 
     updateStatePositions: (flowName, statePositions) =>
       editDraftConfig(draftConfig => freezeStatePositions(draftConfig, flowName, statePositions)),
