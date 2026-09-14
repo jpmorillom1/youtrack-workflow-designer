@@ -1,3 +1,7 @@
+import {FLOW_CONFIG_FIELD_NAME} from './workflow.constants';
+
+const DIRECTION_ARROW = '→';
+
 export const MESSAGES = {
   registeringHost: 'Conectando con YouTrack…',
   hostUnavailable: 'No se pudo conectar con YouTrack',
@@ -6,25 +10,67 @@ export const MESSAGES = {
   loading: 'Cargando la configuración de flujos…',
   notFound: 'No se encontró el issue de configuración',
   notFoundHint: (summary: string) =>
-    `Crea un issue con el resumen "${summary}" y un campo de texto "Flow Config". Es el mismo issue que leen los workflow rules.`,
+    `Crea un issue con el resumen "${summary}" y un campo de texto "${FLOW_CONFIG_FIELD_NAME}". Es el mismo issue que leen los workflow rules.`,
   loadError: 'No se pudo cargar la configuración',
   configWarnings: 'Advertencias de la configuración',
   flowsTitle: 'Flujos de estado',
-  flows: 'flujos',
   emptyFlows: 'La configuración no tiene flujos definidos todavía.',
-  transitions: 'transiciones',
   initialState: 'inicial',
+  directionArrow: DIRECTION_ARROW,
   flowSummary: (stateCount: number, transitionCount: number) =>
     `${stateCount} estados · ${transitionCount} transiciones`,
   initialStateSummary: (initialStateName: string) => ` · inicial: ${initialStateName}`,
   flowCanvasLabel: (flowName: string) => `Diagrama del flujo ${flowName}`,
+  emptyFlowHint: 'Este flujo no tiene estados. Agrega el primero para empezar.',
   unnamedTransition: 'Sin nombre',
   showRouteDetails: 'Ver las transiciones de esta arista',
+  additionalTransitionCount: (transitionCount: number) => `+${transitionCount}`,
   routePanelLabel: 'Detalle de transiciones',
-  closeRoutePanel: 'Cerrar detalle',
-  routeTransitionCount: (count: number) => (count === 1 ? '1 transición' : `${count} transiciones`),
-  onlyFirstTransitionApplies:
-    'YouTrack solo evalúa la primera transición de este par origen → destino; los roles de las demás no tienen efecto.',
+  statePanelLabel: 'Detalle del estado',
+  closePanel: 'Cerrar detalle',
+  createFlow: 'Nuevo flujo',
+  createFlowAccept: 'Crear flujo',
+  flowNameLabel: 'Nombre del flujo',
+  flowNameRequired: 'El nombre es obligatorio',
+  flowNameTaken: 'Ya existe un flujo con ese nombre',
+  removeFlow: 'Eliminar flujo',
+  removeFlowConfirm: (flowName: string) => `¿Eliminar el flujo "${flowName}"?`,
+  removeFlowDescription: (transitionCount: number) =>
+    `Se eliminan sus ${transitionCount} transiciones y el diseño del diagrama. El cambio se aplica al guardar.`,
+  flowInUse: (flowName: string, references: string[]) =>
+    `No se puede eliminar "${flowName}": lo usan ${references.join(', ')}. Cambia primero ese mapeo.`,
+  issueTypeReference: (issueType: string) => `el tipo "${issueType}"`,
+  projectOverrideReference: (overrideKey: string) => `el override "${overrideKey}"`,
+  dragToConnect: 'Arrastra hasta otro estado para crear una transición',
+  addState: 'Agregar estado',
+  addStateAccept: 'Agregar',
+  stateNameLabel: 'Estado',
+  stateNamePlaceholder: 'Elige o escribe un estado',
+  stateNameTaken: 'El estado ya está en el flujo',
+  addCustomState: (stateName: string) => `Usar "${stateName}"`,
+  noStatesFound: 'Sin coincidencias en el bundle del proyecto',
+  stateIncomingCount: 'Entradas',
+  stateOutgoingCount: 'Salidas',
+  stateNotInBundle: 'No está en el bundle de estados del proyecto.',
+  setInitialState: 'Marcar como inicial',
+  removeState: 'Eliminar estado',
+  removeStateConfirm: (stateName: string) => `¿Eliminar el estado "${stateName}"?`,
+  removeStateDescription: (transitionCount: number) =>
+    transitionCount === 0
+      ? 'El estado no tiene transiciones.'
+      : `También se eliminan ${transitionCount === 1 ? 'su transición' : `sus ${transitionCount} transiciones`}.`,
+  addTransition: 'Agregar transición',
+  transitionNameLabel: 'Nombre',
+  transitionNameRequired: 'Obligatorio: es el botón que ve el usuario en YouTrack',
+  rolesLabel: 'Roles',
+  editRoles: 'Editar roles',
+  makeTransitionEffective: 'Hacer efectiva',
+  removeTransitionConfirm: (transitionName: string) => `¿Eliminar la transición "${transitionName}"?`,
+  remove: 'Eliminar',
+  cancel: 'Cancelar',
+  routeTransitionCount: (transitionCount: number) =>
+    transitionCount === 1 ? '1 transición' : `${transitionCount} transiciones`,
+  onlyFirstTransitionApplies: `YouTrack solo evalúa la primera transición de este par origen ${DIRECTION_ARROW} destino; los roles de las demás no tienen efecto.`,
   effectiveTransition: 'efectiva',
   shadowedTransition: 'sin efecto',
   anyUser: 'Cualquier usuario',
@@ -32,17 +78,20 @@ export const MESSAGES = {
   save: 'Guardar',
   saving: 'Guardando…',
   confirmTitle: 'Confirmar cambios',
-  confirmLead: (configIssueId: string) => `Se va a sobrescribir el campo "Flow Config" del issue ${configIssueId}.`,
+  confirmLead: (configIssueId: string) =>
+    `Se va a sobrescribir el campo "${FLOW_CONFIG_FIELD_NAME}" del issue ${configIssueId}.`,
   confirmSize: 'Tamaño del JSON (estimado)',
   confirmContent: 'Contenido',
+  configContentSummary: (flowCount: number, transitionCount: number) =>
+    `${flowCount} flujos · ${transitionCount} transiciones`,
+  countDelta: (fromCount: number, toCount: number, signedDelta: string) =>
+    `${fromCount} ${DIRECTION_ARROW} ${toCount} (${signedDelta})`,
   confirmAccept: 'Guardar cambios',
-  confirmCancel: 'Cancelar',
   saveConflict:
     'Alguien modificó el issue mientras editabas. Se recargó la versión actual; revisa los cambios y vuelve a guardar.',
   saveErrors: 'No se pudo guardar',
-  saved: 'Configuración guardada',
-  savedDetail: (characterCount: number, transitionCount: number) =>
-    `${characterCount} caracteres · ${transitionCount} transiciones`,
+  savedSummary: (characterCount: number, transitionCount: number) =>
+    `Configuración guardada · ${characterCount} caracteres · ${transitionCount} transiciones`,
   truncated: (sentCharacters: number, storedCharacters: number) =>
-    `YouTrack truncó el contenido: se enviaron ${sentCharacters} caracteres y el campo guardó ${storedCharacters}. El campo "Flow Config" es de tipo string; hay que convertirlo a text.`
+    `YouTrack truncó el contenido: se enviaron ${sentCharacters} caracteres y el campo guardó ${storedCharacters}. El campo "${FLOW_CONFIG_FIELD_NAME}" es de tipo string; hay que convertirlo a text.`
 } as const;

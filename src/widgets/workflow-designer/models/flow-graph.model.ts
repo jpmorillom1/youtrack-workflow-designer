@@ -3,14 +3,28 @@ import type {Edge, Node, Position} from '@xyflow/react';
 import type {STATE_NODE_TYPE, TRANSITION_EDGE_TYPE} from '../constants/flow-canvas.constants';
 import type {StatePosition, Transition} from './workflow-config.model';
 
-export interface TransitionRoute {
+export interface RouteEndpoints {
   id: string;
   from: string;
   to: string;
+}
+
+export interface TransitionRoute extends RouteEndpoints {
   transitions: Transition[];
 }
 
+export type FlowElementSelection = {type: 'route'; id: string} | {type: 'state'; id: string};
+
 export type TransitionEffectStatus = 'effective' | 'shadowed';
+
+export interface FlowCanvasGraph {
+  flowName: string;
+  routes: TransitionRoute[];
+  routeEndpoints: RouteEndpoints[];
+  stateNames: string[];
+  statePositions: StatePositions;
+  initialStateName: string | null;
+}
 
 export interface PathPoint {
   x: number;

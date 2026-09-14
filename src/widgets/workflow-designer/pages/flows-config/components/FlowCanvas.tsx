@@ -1,4 +1,12 @@
-import {Background, Controls, type EdgeMouseHandler, MiniMap, type OnInit, ReactFlow} from '@xyflow/react';
+import {
+  Background,
+  type Connection,
+  Controls,
+  type EdgeMouseHandler,
+  type NodeMouseHandler,
+  type OnInit,
+  ReactFlow
+} from '@xyflow/react';
 import {useCallback, useRef} from 'react';
 
 import {
@@ -11,9 +19,10 @@ import {
 import {MESSAGES} from '../../../constants/messages.constants';
 import {TransitionRouteSelectionContext} from '../../../contexts/TransitionRouteSelectionContext';
 import {useFlowCanvas} from '../../../hooks/useFlowCanvas';
-import type {StateFlowNode, TransitionFlowEdge, TransitionRoute} from '../../../models/flow-graph.model';
-import type {FlowDesigner} from '../../../models/workflow-config.model';
+import type {FlowCanvasGraph, StateFlowNode, TransitionFlowEdge} from '../../../models/flow-graph.model';
+import type {StatePosition} from '../../../models/workflow-config.model';
 import {computeOpeningViewport} from '../../../utils/flow-viewport.utils';
+import {FlowCanvasToolbar} from './FlowCanvasToolbar';
 import {StateNode} from './StateNode';
 import {TransitionEdge} from './TransitionEdge';
 
@@ -21,57 +30,63 @@ const NODE_TYPES = {[STATE_NODE_TYPE]: StateNode};
 const EDGE_TYPES = {[TRANSITION_EDGE_TYPE]: TransitionEdge};
 const FIT_VIEW_OPTIONS = {padding: FIT_VIEW_PADDING};
 
+const isDistinctStateConnection = (connection: Connection | TransitionFlowEdge) =>
+  connection.source !== connection.target;
+
 interface FlowCanvasProps {
-  flowName: string;
-  routes: TransitionRoute[];
-  flowDesigner: FlowDesigner;
+  flowGraph: FlowCanvasGraph;
+  projectStateNames: string[];
   selectedRouteId: string | null;
-  onRouteSelect: (route: TransitionRoute) => void;
+  selectedStateName: string | null;
+  onRouteSelect: (routeId: string) => void;
+  onStateSelect: (stateName: string) => void;
   onSelectionClear: () => void;
+  onTransitionCreate: (from: string, to: string) => void;
+  onStateAdd: (stateName: string, position: StatePosition) => void;
 }
 
 export const FlowCanvas = ({
-  flowName,
-  routes,
-  flowDesigner,
+  flowGraph,
+  projectStateNames,
   selectedRouteId,
+  selectedStateName,
   onRouteSelect,
-  onSelectionClear
+  onStateSelect,
+  onSelectionClear,
+  onTransitionCreate,
+  onStateAdd
 }: FlowCanvasProps) => {
-  const {nodes, edges, initialStateName, onNodesChange, onNodeDragStop} = useFlowCanvas(
-    flowName,
-    routes,
-    flowDesigner,
-    selectedRouteId
-  );
+  const {nodes, edges, onNodesChange, onNodeDragStop} = useFlowCanvas(flowGraph, selectedRouteId, selectedStateName);
   const canvasContainerRef = useRef<HTMLElement>(null);
+  const {flowName, stateNames, initialStateName} = flowGraph;
 
-  const applyOpeningViewport = useCallback<OnInit<StateFlowNode, TransitionFlowEdge>>(
-    reactFlowInstance => {
-      const canvasContainer = canvasContainerRef.current;
-      if (!canvasContainer) {
-        return;
-      }
-      reactFlowInstance.setViewport(
-        computeOpeningViewport(
-          reactFlowInstance.getNodes(),
-          initialStateName,
-          canvasContainer.clientWidth,
-          canvasContainer.clientHeight
-        )
-      );
-    },
-    [initialStateName]
-  );
+  const applyOpeningViewport: OnInit<StateFlowNode, TransitionFlowEdge> = reactFlowInstance => {
+    const canvasContainer = canvasContainerRef.current;
+    if (!canvasContainer) {
+      return;
+    }
+    reactFlowInstance.setViewport(
+      computeOpeningViewport(
+        reactFlowInstance.getNodes(),
+        initialStateName,
+        canvasContainer.clientWidth,
+        canvasContainer.clientHeight
+      )
+    );
+  };
 
   const selectClickedEdgeRoute = useCallback<EdgeMouseHandler<TransitionFlowEdge>>(
-    (_event, clickedEdge) => {
-      if (clickedEdge.data) {
-        onRouteSelect(clickedEdge.data.route);
-      }
-    },
+    (_event, clickedEdge) => onRouteSelect(clickedEdge.id),
     [onRouteSelect]
   );
+
+  const selectClickedState = useCallback<NodeMouseHandler<StateFlowNode>>(
+    (_event, clickedNode) => onStateSelect(clickedNode.id),
+    [onStateSelect]
+  );
+
+  const createConnectedTransition = (connection: Connection) =>
+    onTransitionCreate(connection.source, connection.target);
 
   return (
     <TransitionRouteSelectionContext.Provider value={onRouteSelect}>
@@ -84,9 +99,11 @@ export const FlowCanvas = ({
           onInit={applyOpeningViewport}
           onNodesChange={onNodesChange}
           onNodeDragStop={onNodeDragStop}
+          onNodeClick={selectClickedState}
           onEdgeClick={selectClickedEdgeRoute}
           onPaneClick={onSelectionClear}
-          nodesConnectable={false}
+          onConnect={createConnectedTransition}
+          isValidConnection={isDistinctStateConnection}
           edgesReconnectable={false}
           deleteKeyCode={null}
           minZoom={CANVAS_MIN_ZOOM}
@@ -94,7 +111,11 @@ export const FlowCanvas = ({
         >
           <Background />
           <Controls showInteractive={false} fitViewOptions={FIT_VIEW_OPTIONS} />
-          <MiniMap pannable zoomable />
+          <FlowCanvasToolbar
+            flowStateNames={stateNames}
+            projectStateNames={projectStateNames}
+            onStateAdd={onStateAdd}
+          />
         </ReactFlow>
       </section>
     </TransitionRouteSelectionContext.Provider>

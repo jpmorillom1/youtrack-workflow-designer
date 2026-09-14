@@ -1,5 +1,6 @@
 const constants = require('./workflow-config.constants');
 const fieldText = require('./field-text.utils');
+const {MESSAGES} = require('./messages.constants');
 const normalizer = require('./workflow-config.normalizer');
 
 function findConfigIssue() {
@@ -22,10 +23,7 @@ function findConfigIssue() {
 }
 
 function buildDuplicateIssuesWarning(matchCount, configIssueId) {
-  return (
-    `Hay ${matchCount} issues con summary "${constants.CONFIG_ISSUE_SUMMARY}". Se está usando ${configIssueId}, ` +
-    'el mismo que tomarían los workflow rules, pero conviene dejar solo uno.'
-  );
+  return MESSAGES.duplicateConfigIssues(matchCount, constants.CONFIG_ISSUE_SUMMARY, configIssueId);
 }
 
 function readStoredConfig(issue) {
@@ -40,9 +38,7 @@ function readStoredConfig(issue) {
   try {
     return Object.assign({config: normalizer.normalizeConfig(JSON.parse(jsonText))}, lengths);
   } catch (error) {
-    const message =
-      `El campo "${constants.FLOW_CONFIG_FIELD_NAME}" del issue ${issue.id} ` +
-      `no contiene JSON válido: ${String(error)}`;
+    const message = MESSAGES.invalidStoredJson(constants.FLOW_CONFIG_FIELD_NAME, issue.id, error);
     return Object.assign({error: message}, lengths);
   }
 }

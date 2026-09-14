@@ -19,26 +19,33 @@ import type {
 } from '../models/flow-graph.model';
 import type {Transition} from '../models/workflow-config.model';
 import {DEFAULT_EDGE_ROUTING} from './edge-routing.utils';
+import {findEquivalentName, isEquivalentName, toComparableName} from './name.utils';
+import {collectStateNames} from './workflow-config.utils';
+
+export const buildRouteId = (from: string, to: string): string =>
+  `route:${JSON.stringify([toComparableName(from), toComparableName(to)])}`;
 
 export const groupTransitionsByRoute = (transitions: Transition[]): TransitionRoute[] => {
-  const routesByKey = new Map<string, TransitionRoute>();
+  const stateNames = collectStateNames(transitions);
+  const toCanonicalStateName = (stateName: string) => findEquivalentName(stateNames, stateName) ?? stateName;
+  const routesById = new Map<string, TransitionRoute>();
 
   transitions.forEach(transition => {
-    const routeKey = JSON.stringify([transition.from, transition.to]);
-    const existingRoute = routesByKey.get(routeKey);
+    const routeId = buildRouteId(transition.from, transition.to);
+    const existingRoute = routesById.get(routeId);
     if (existingRoute) {
       existingRoute.transitions.push(transition);
       return;
     }
-    routesByKey.set(routeKey, {
-      id: `route:${routeKey}`,
-      from: transition.from,
-      to: transition.to,
+    routesById.set(routeId, {
+      id: routeId,
+      from: toCanonicalStateName(transition.from),
+      to: toCanonicalStateName(transition.to),
       transitions: [transition]
     });
   });
 
-  return [...routesByKey.values()];
+  return [...routesById.values()];
 };
 
 export const toMeasuredStateRectangle = (node: InternalNode<StateFlowNode>): StateRectangle => ({
@@ -51,15 +58,17 @@ export const toMeasuredStateRectangle = (node: InternalNode<StateFlowNode>): Sta
 export const buildStateNodes = (
   stateNames: string[],
   statePositions: StatePositions,
-  initialStateName: string | null
+  initialStateName: string | null,
+  selectedStateName: string | null
 ): StateFlowNode[] =>
   stateNames.map(stateName => ({
     id: stateName,
     type: STATE_NODE_TYPE,
     position: statePositions[stateName],
+    selected: stateName === selectedStateName,
     width: STATE_NODE_WIDTH,
     height: STATE_NODE_HEIGHT,
-    data: {stateName, isInitial: stateName === initialStateName}
+    data: {stateName, isInitial: initialStateName !== null && isEquivalentName(stateName, initialStateName)}
   }));
 
 export const buildTransitionEdges = (

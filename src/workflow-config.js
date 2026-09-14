@@ -1,4 +1,5 @@
 const httpConstants = require('./http-response.constants');
+const {MESSAGES} = require('./messages.constants');
 const configConstants = require('./workflow-config.constants');
 const workflowConfigService = require('./workflow-config.service');
 
@@ -9,8 +10,12 @@ function respondWithError(context, statusCode, errorCode, message, extraPayload)
 
 function respondToSaveOutcome(context, result) {
   if (result.outcome === workflowConfigService.SAVE_OUTCOME_CONFIG_ISSUE_NOT_FOUND) {
-    const message = `No se encontró el issue con summary "${configConstants.CONFIG_ISSUE_SUMMARY}"`;
-    respondWithError(context, httpConstants.HTTP_NOT_FOUND, httpConstants.ERROR_CONFIG_ISSUE_NOT_FOUND, message);
+    respondWithError(
+      context,
+      httpConstants.HTTP_NOT_FOUND,
+      httpConstants.ERROR_CONFIG_ISSUE_NOT_FOUND,
+      MESSAGES.configIssueNotFound(configConstants.CONFIG_ISSUE_SUMMARY)
+    );
     return;
   }
 
@@ -19,7 +24,7 @@ function respondToSaveOutcome(context, result) {
       context,
       httpConstants.HTTP_CONFLICT,
       httpConstants.ERROR_REVISION_CONFLICT,
-      'El issue cambió mientras se editaba',
+      MESSAGES.revisionConflict,
       {current: result.current}
     );
     return;
@@ -30,7 +35,7 @@ function respondToSaveOutcome(context, result) {
       context,
       httpConstants.HTTP_BAD_REQUEST,
       httpConstants.ERROR_INVALID_CONFIG,
-      'La configuración tiene errores',
+      MESSAGES.invalidConfig,
       {errors: result.errors}
     );
     return;
@@ -41,19 +46,27 @@ function respondToSaveOutcome(context, result) {
 
 function handleBootstrapRequest(context) {
   try {
-    context.response.json(workflowConfigService.buildBootstrapResponse());
+    context.response.json(workflowConfigService.buildBootstrapResponse(context.project));
   } catch (error) {
-    const message = `Error al cargar la configuración: ${String(error)}`;
-    respondWithError(context, httpConstants.HTTP_SERVER_ERROR, httpConstants.ERROR_BOOTSTRAP_FAILED, message);
+    respondWithError(
+      context,
+      httpConstants.HTTP_SERVER_ERROR,
+      httpConstants.ERROR_BOOTSTRAP_FAILED,
+      MESSAGES.bootstrapFailed(error)
+    );
   }
 }
 
 function handleSaveConfigRequest(context) {
   try {
-    respondToSaveOutcome(context, workflowConfigService.saveConfig(context.request.json()));
+    respondToSaveOutcome(context, workflowConfigService.saveConfig(context.project, context.request.json()));
   } catch (error) {
-    const message = `Error al guardar la configuración: ${String(error)}`;
-    respondWithError(context, httpConstants.HTTP_SERVER_ERROR, httpConstants.ERROR_SAVE_FAILED, message);
+    respondWithError(
+      context,
+      httpConstants.HTTP_SERVER_ERROR,
+      httpConstants.ERROR_SAVE_FAILED,
+      MESSAGES.saveFailed(error)
+    );
   }
 }
 

@@ -23,7 +23,7 @@ export const ConfirmSaveConfigDialog = ({summary, isSaving, onConfirm, onCancel}
         <dt>{MESSAGES.confirmSize}</dt>
         <dd>{formatCountDelta(summary.storedConfigLength, summary.projectedConfigLength)}</dd>
         <dt>{MESSAGES.confirmContent}</dt>
-        <dd>{`${summary.flowCount} ${MESSAGES.flows} · ${summary.transitionCount} ${MESSAGES.transitions}`}</dd>
+        <dd>{MESSAGES.configContentSummary(summary.flowCount, summary.transitionCount)}</dd>
       </dl>
     </Content>
     <Panel>
@@ -31,7 +31,7 @@ export const ConfirmSaveConfigDialog = ({summary, isSaving, onConfirm, onCancel}
         {MESSAGES.confirmAccept}
       </Button>
       <Button disabled={isSaving} onClick={onCancel}>
-        {MESSAGES.confirmCancel}
+        {MESSAGES.cancel}
       </Button>
     </Panel>
   </Dialog>

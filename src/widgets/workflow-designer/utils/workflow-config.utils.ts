@@ -1,8 +1,7 @@
 import {CONFIG_JSON_INDENT} from '../constants/workflow.constants';
 import type {PendingSaveSummary} from '../models/workflow-config-save.model';
 import type {FlowDesigner, Transition, WorkflowConfig} from '../models/workflow-config.model';
-
-const isNonEmptyName = (name: string): boolean => name.trim().length > 0;
+import {toComparableName} from './name.utils';
 
 export const serializeWorkflowConfig = (config: WorkflowConfig): string =>
   JSON.stringify(config, null, CONFIG_JSON_INDENT);
@@ -11,20 +10,21 @@ export const collectStateNames = (
   stateConnections: Pick<Transition, 'from' | 'to'>[],
   flowDesigner?: FlowDesigner
 ): string[] => {
-  const stateNames = new Set<string>();
-  const addState = (stateName: string) => {
-    if (isNonEmptyName(stateName)) {
-      stateNames.add(stateName);
+  const stateNamesByComparableName = new Map<string, string>();
+  const addStateName = (stateName: string) => {
+    const comparableStateName = toComparableName(stateName);
+    if (comparableStateName !== '' && !stateNamesByComparableName.has(comparableStateName)) {
+      stateNamesByComparableName.set(comparableStateName, stateName);
     }
   };
 
   stateConnections.forEach(stateConnection => {
-    addState(stateConnection.from);
-    addState(stateConnection.to);
+    addStateName(stateConnection.from);
+    addStateName(stateConnection.to);
   });
-  Object.keys(flowDesigner?.layout ?? {}).forEach(addState);
+  Object.keys(flowDesigner?.layout ?? {}).forEach(addStateName);
 
-  return [...stateNames];
+  return [...stateNamesByComparableName.values()];
 };
 
 export const countStateNames = (transitions: Transition[], flowDesigner?: FlowDesigner): number =>

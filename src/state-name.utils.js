@@ -16,10 +16,11 @@ function includesStateName(stateNames, candidateStateName) {
 }
 
 function collectStateNames(transitions, layout) {
-  const stateNames = new Set();
+  const stateNamesByComparableName = new Map();
   const addStateName = stateName => {
-    if (values.isNonEmptyString(stateName)) {
-      stateNames.add(stateName);
+    const comparableStateName = toComparableStateName(stateName);
+    if (values.isNonEmptyString(stateName) && !stateNamesByComparableName.has(comparableStateName)) {
+      stateNamesByComparableName.set(comparableStateName, stateName);
     }
   };
 
@@ -30,7 +31,7 @@ function collectStateNames(transitions, layout) {
   });
   Object.keys(values.toPlainObjectOrEmpty(layout)).forEach(addStateName);
 
-  return [...stateNames];
+  return [...stateNamesByComparableName.values()];
 }
 
 exports.toComparableStateName = toComparableStateName;

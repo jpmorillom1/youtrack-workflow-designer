@@ -7,7 +7,8 @@ import {
   STATE_NODE_HEIGHT,
   STATE_NODE_WIDTH
 } from '../constants/flow-canvas.constants';
-import type {StatePositions, TransitionRoute} from '../models/flow-graph.model';
+import type {RouteEndpoints, StatePositions} from '../models/flow-graph.model';
+import {findEquivalentName} from './name.utils';
 import {halve} from './number.utils';
 
 interface LayoutEdge {
@@ -15,7 +16,7 @@ interface LayoutEdge {
   to: string;
 }
 
-const buildTargetStateNamesBySource = (stateNames: string[], routes: TransitionRoute[]): Map<string, string[]> => {
+const buildTargetStateNamesBySource = (stateNames: string[], routes: RouteEndpoints[]): Map<string, string[]> => {
   const targetStateNamesBySource = new Map<string, string[]>(stateNames.map(stateName => [stateName, []]));
   routes.forEach(route => {
     if (route.from !== route.to) {
@@ -25,7 +26,7 @@ const buildTargetStateNamesBySource = (stateNames: string[], routes: TransitionR
   return targetStateNamesBySource;
 };
 
-const collectLayoutEdges = (stateNames: string[], routes: TransitionRoute[], rootStateName: string): LayoutEdge[] => {
+const collectLayoutEdges = (stateNames: string[], routes: RouteEndpoints[], rootStateName: string): LayoutEdge[] => {
   const targetStateNamesBySource = buildTargetStateNamesBySource(stateNames, routes);
   const visitedStateNames = new Set<string>();
   const stateNamesInCurrentPath = new Set<string>();
@@ -59,7 +60,7 @@ const collectLayoutEdges = (stateNames: string[], routes: TransitionRoute[], roo
 
 export const computeAutoLayout = (
   stateNames: string[],
-  routes: TransitionRoute[],
+  routes: RouteEndpoints[],
   initialStateName: string | null
 ): StatePositions => {
   if (stateNames.length === 0) {
@@ -67,7 +68,7 @@ export const computeAutoLayout = (
   }
 
   const rootStateName =
-    initialStateName !== null && stateNames.includes(initialStateName) ? initialStateName : stateNames[0];
+    (initialStateName !== null ? findEquivalentName(stateNames, initialStateName) : undefined) ?? stateNames[0];
 
   const layoutGraph = new dagre.graphlib.Graph();
   layoutGraph.setGraph({

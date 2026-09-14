@@ -1,5 +1,11 @@
 import type {WorkflowConfig} from './workflow-config.model';
 
+export interface ProjectMetadata {
+  states: string[];
+  issueTypes: string[];
+  rolesInUse: string[];
+}
+
 export interface MissingConfigIssueResponse {
   status: 'missing';
   configSummary: string;
@@ -18,6 +24,7 @@ export interface LoadedConfigResponse {
   config: WorkflowConfig;
   storedConfigLength: number;
   storedRawLength: number;
+  meta: ProjectMetadata;
   warnings: string[];
 }
 

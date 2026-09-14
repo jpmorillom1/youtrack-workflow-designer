@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useState} from 'react';
 
 import type {LoadedConfigResponse, WorkflowBootstrapResponse} from '../models/workflow-bootstrap.model';
 import type {WorkflowConfig} from '../models/workflow-config.model';
@@ -16,17 +16,17 @@ export const useWorkflowConfigEditor = (
   );
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
 
-  const requestSave = useCallback(() => {
+  const requestSave = () => {
     dismissSaveFeedback();
     setIsConfirmDialogOpen(true);
-  }, [dismissSaveFeedback]);
+  };
 
-  const confirmSave = useCallback(async () => {
+  const confirmSave = async () => {
     await saveConfig();
     setIsConfirmDialogOpen(false);
-  }, [saveConfig]);
+  };
 
-  const cancelSave = useCallback(() => setIsConfirmDialogOpen(false), []);
+  const cancelSave = () => setIsConfirmDialogOpen(false);
 
   return {
     isSaving,

@@ -19,10 +19,10 @@ import type {
   EdgeRouting,
   EdgeRoutingsByRouteId,
   PathSegment,
+  RouteEndpoints,
   StatePositions,
   StateRectangle,
-  StateRectanglesByName,
-  TransitionRoute
+  StateRectanglesByName
 } from '../models/flow-graph.model';
 import type {StatePosition} from '../models/workflow-config.model';
 import {
@@ -165,7 +165,7 @@ const scoreRouting = (
 };
 
 const pickBestRouting = (
-  route: TransitionRoute,
+  route: RouteEndpoints,
   stateRectangles: StateRectanglesByName,
   placedSegments: PathSegment[]
 ): ScoredRouting => {
@@ -182,14 +182,14 @@ const pickBestRouting = (
   );
 };
 
-const getRouteCenterDistance = (route: TransitionRoute, stateRectangles: StateRectanglesByName): number => {
+const getRouteCenterDistance = (route: RouteEndpoints, stateRectangles: StateRectanglesByName): number => {
   const sourceCenter = getRectangleCenter(stateRectangles[route.from]);
   const targetCenter = getRectangleCenter(stateRectangles[route.to]);
   return Math.hypot(targetCenter.x - sourceCenter.x, targetCenter.y - sourceCenter.y);
 };
 
 const spreadSharedAnchors = (
-  routes: TransitionRoute[],
+  routes: RouteEndpoints[],
   routings: EdgeRoutingsByRouteId,
   stateRectangles: StateRectanglesByName
 ): EdgeRoutingsByRouteId => {
@@ -232,7 +232,7 @@ const spreadSharedAnchors = (
 };
 
 export const computeEdgeRoutings = (
-  routes: TransitionRoute[],
+  routes: RouteEndpoints[],
   statePositions: StatePositions
 ): EdgeRoutingsByRouteId => {
   const stateRectangles: StateRectanglesByName = Object.fromEntries(

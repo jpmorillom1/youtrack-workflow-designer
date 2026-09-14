@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef} from 'react';
 
 import {useYouTrackHost} from '../contexts/YouTrackHostContext';
 import type {WorkflowBootstrapResponse} from '../models/workflow-bootstrap.model';
+import {getRoleNames} from '../services/roles.service';
 import {getWorkflowBootstrap} from '../services/workflow-config.service';
 import {useWorkflowConfigStore} from '../stores/workflow-config.store';
 import {toErrorMessage} from '../utils/error.utils';
@@ -10,9 +11,9 @@ export const useWorkflowConfigLoader = () => {
   const host = useYouTrackHost();
   const applyBootstrapResponse = useWorkflowConfigStore(state => state.applyBootstrapResponse);
   const setLoadError = useWorkflowConfigStore(state => state.setLoadError);
+  const addRoleNames = useWorkflowConfigStore(state => state.addRoleNames);
 
   const latestLoadIdRef = useRef(0);
-  const isCurrentLoad = useCallback((loadId: number) => latestLoadIdRef.current === loadId, []);
 
   const loadWorkflowConfig = useCallback(async (): Promise<WorkflowBootstrapResponse | null> => {
     const loadId = latestLoadIdRef.current + 1;
@@ -20,18 +21,18 @@ export const useWorkflowConfigLoader = () => {
 
     try {
       const response = await getWorkflowBootstrap(host);
-      if (!isCurrentLoad(loadId)) {
+      if (latestLoadIdRef.current !== loadId) {
         return null;
       }
       applyBootstrapResponse(response);
       return response;
     } catch (error) {
-      if (isCurrentLoad(loadId)) {
+      if (latestLoadIdRef.current === loadId) {
         setLoadError(toErrorMessage(error));
       }
       return null;
     }
-  }, [host, applyBootstrapResponse, setLoadError, isCurrentLoad]);
+  }, [host, applyBootstrapResponse, setLoadError]);
 
   useEffect(() => {
     loadWorkflowConfig();
@@ -40,6 +41,10 @@ export const useWorkflowConfigLoader = () => {
       latestLoadIdRef.current += 1;
     };
   }, [loadWorkflowConfig]);
+
+  useEffect(() => {
+    getRoleNames(host).then(addRoleNames, () => undefined);
+  }, [host, addRoleNames]);
 
   return {loadWorkflowConfig};
 };

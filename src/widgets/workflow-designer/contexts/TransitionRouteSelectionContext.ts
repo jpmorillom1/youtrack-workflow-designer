@@ -1,9 +1,8 @@
 import {createContext, useContext} from 'react';
 
 import {MESSAGES} from '../constants/messages.constants';
-import type {TransitionRoute} from '../models/flow-graph.model';
 
-type SelectTransitionRoute = (route: TransitionRoute) => void;
+type SelectTransitionRoute = (routeId: string) => void;
 
 export const TransitionRouteSelectionContext = createContext<SelectTransitionRoute | null>(null);
 

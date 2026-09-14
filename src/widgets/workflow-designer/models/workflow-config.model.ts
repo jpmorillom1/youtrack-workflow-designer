@@ -6,6 +6,8 @@ export interface Transition {
   roles: string[];
 }
 
+export type TransitionPatch = Partial<Pick<Transition, 'name' | 'roles'>>;
+
 export interface StatePosition {
   x: number;
   y: number;
@@ -23,4 +25,9 @@ export interface WorkflowConfig {
   projectOverrides: Record<string, unknown>;
   flows: Record<string, Transition[]>;
   designer: Record<string, FlowDesigner>;
+}
+
+export interface FlowReferences {
+  issueTypes: string[];
+  projectOverrideKeys: string[];
 }

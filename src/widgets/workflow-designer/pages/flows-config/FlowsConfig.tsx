@@ -26,7 +26,7 @@ export const FlowsConfig = ({loadedConfig, loadWorkflowConfig}: FlowsConfigProps
       </header>
 
       <ValidationWarningList warnings={loadedConfig.warnings} />
-      <FlowWorkspace config={draftConfig} />
+      <FlowWorkspace config={draftConfig} projectStateNames={loadedConfig.meta.states} />
       <SaveConfigToolbar
         isSaving={isSaving}
         hasUnsavedChanges={hasUnsavedChanges}

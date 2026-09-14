@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useState} from 'react';
+import {useState} from 'react';
 
 import {MESSAGES} from '../constants/messages.constants';
 import {CONFLICT_ERROR_CODE} from '../constants/workflow.constants';
@@ -54,12 +54,13 @@ export const useWorkflowConfigSave = (
 
   const [saveState, setSaveState] = useState<SaveConfigState>(IDLE_SAVE_STATE);
 
-  const pendingSaveSummary = useMemo<PendingSaveSummary>(
-    () => buildPendingSaveSummary(draftConfig, loadedConfig.configIssueId, loadedConfig.storedConfigLength),
-    [draftConfig, loadedConfig]
+  const pendingSaveSummary: PendingSaveSummary = buildPendingSaveSummary(
+    draftConfig,
+    loadedConfig.configIssueId,
+    loadedConfig.storedConfigLength
   );
 
-  const saveConfig = useCallback(async () => {
+  const saveConfig = async () => {
     setSaveState({isSaving: true, errors: [], saveResult: null});
     try {
       const saveResult = await saveWorkflowConfig(host, draftConfig, loadedConfig.revision);
@@ -80,9 +81,9 @@ export const useWorkflowConfigSave = (
       }
       setSaveState({isSaving: false, errors: toSaveErrors(error), saveResult: null});
     }
-  }, [host, draftConfig, loadedConfig, loadWorkflowConfig, applyBootstrapResponse]);
+  };
 
-  const dismissSaveFeedback = useCallback(() => setSaveState(IDLE_SAVE_STATE), []);
+  const dismissSaveFeedback = () => setSaveState(IDLE_SAVE_STATE);
 
   return {...saveState, pendingSaveSummary, saveConfig, dismissSaveFeedback};
 };

@@ -28,7 +28,7 @@ export const SaveConfigToolbar = ({
 
       {saveResult && (
         <span className="save-bar__result">
-          {`${MESSAGES.saved} · ${MESSAGES.savedDetail(saveResult.savedLength, saveResult.transitionCount)}`}
+          {MESSAGES.savedSummary(saveResult.savedLength, saveResult.transitionCount)}
         </span>
       )}
     </div>

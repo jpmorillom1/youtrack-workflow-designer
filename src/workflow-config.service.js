@@ -1,6 +1,7 @@
 const constants = require('./workflow-config.constants');
 const configIssueService = require('./config-issue.service');
 const normalizer = require('./workflow-config.normalizer');
+const projectMetadataService = require('./project-metadata.service');
 const validator = require('./workflow-config.validator');
 
 const SAVE_OUTCOME_CONFIG_ISSUE_NOT_FOUND = 'config-issue-not-found';
@@ -8,7 +9,7 @@ const SAVE_OUTCOME_REVISION_CONFLICT = 'revision-conflict';
 const SAVE_OUTCOME_INVALID_CONFIG = 'invalid-config';
 const SAVE_OUTCOME_SAVED = 'saved';
 
-function buildBootstrapResponse() {
+function buildBootstrapResponse(project) {
   const located = configIssueService.findConfigIssue();
 
   if (!located.issue) {
@@ -29,12 +30,13 @@ function buildBootstrapResponse() {
     config: stored.config,
     storedConfigLength: stored.configLength,
     storedRawLength: stored.rawLength,
+    meta: projectMetadataService.readProjectMetadata(project, stored.config),
     warnings:
       located.matchCount > 1 ? [configIssueService.buildDuplicateIssuesWarning(located.matchCount, issue.id)] : []
   };
 }
 
-function saveConfig(requestBody) {
+function saveConfig(project, requestBody) {
   const located = configIssueService.findConfigIssue();
 
   if (!located.issue) {
@@ -43,7 +45,7 @@ function saveConfig(requestBody) {
 
   const issue = located.issue;
   if (String(issue.updated) !== String(requestBody.revision)) {
-    return {outcome: SAVE_OUTCOME_REVISION_CONFLICT, current: buildBootstrapResponse()};
+    return {outcome: SAVE_OUTCOME_REVISION_CONFLICT, current: buildBootstrapResponse(project)};
   }
 
   const config = normalizer.normalizeConfig(requestBody.config);
