@@ -143,7 +143,6 @@ export const MESSAGES = {
   conflictDiscardAndReload: 'Descartar mis cambios y recargar',
   conflictPending:
     'El issue de configuración cambió desde que abriste el designer: volver a guardar fallará igual. Copia tu JSON antes de recargar.',
-  unsavedChangesPrompt: 'Hay cambios sin guardar en el designer.',
   saveErrors: 'No se pudo guardar',
   savedSummary: (characterCount: number, transitionCount: number) =>
     `Configuración guardada · ${characterCount} caracteres · ${transitionCount} transiciones`,
