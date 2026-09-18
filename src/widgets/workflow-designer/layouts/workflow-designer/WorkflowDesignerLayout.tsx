@@ -1,9 +1,9 @@
 import {Tab, Tabs} from '@jetbrains/ring-ui-built/components/tabs/tabs';
-import {useState} from 'react';
 
-import {ValidationWarningList} from '../../components/ValidationWarningList';
+import {ConfigWarningPanel} from '../../components/ConfigWarningPanel';
 import {MESSAGES} from '../../constants/messages.constants';
 import {DESIGNER_TAB} from '../../constants/workflow.constants';
+import {useUnsavedChangesWarning} from '../../hooks/useUnsavedChangesWarning';
 import {useWorkflowConfigEditor} from '../../hooks/useWorkflowConfigEditor';
 import type {LoadedConfigResponse, WorkflowBootstrapResponse} from '../../models/workflow-bootstrap.model';
 import {FlowsConfig} from '../../pages/flows-config/FlowsConfig';
@@ -11,8 +11,10 @@ import {IssueTypesConfig} from '../../pages/issue-types-config/IssueTypesConfig'
 import {JsonConfig} from '../../pages/json-config/JsonConfig';
 import {SuperRolesConfig} from '../../pages/super-roles-config/SuperRolesConfig';
 import {useWorkflowConfigStore} from '../../stores/workflow-config.store';
+import {collectConfigWarnings} from '../../utils/workflow-config-warnings.utils';
 import {ConfirmSaveConfigDialog} from './components/ConfirmSaveConfigDialog';
 import {SaveConfigToolbar} from './components/SaveConfigToolbar';
+import {SaveConflictDialog} from './components/SaveConflictDialog';
 
 interface WorkflowDesignerLayoutProps {
   loadedConfig: LoadedConfigResponse;
@@ -22,17 +24,27 @@ interface WorkflowDesignerLayoutProps {
 export const WorkflowDesignerLayout = ({loadedConfig, loadWorkflowConfig}: WorkflowDesignerLayoutProps) => {
   const draftConfig = useWorkflowConfigStore(state => state.draftConfig) ?? loadedConfig.config;
   const hasUnsavedChanges = useWorkflowConfigStore(state => state.hasUnsavedChanges);
+  const instanceRoleNames = useWorkflowConfigStore(state => state.instanceRoleNames);
+  const selectedTabId = useWorkflowConfigStore(state => state.selectedTabId);
+  const setSelectedTabId = useWorkflowConfigStore(state => state.setSelectedTabId);
   const {
     isSaving,
     errors: saveErrors,
     saveResult,
+    conflict,
+    hasStaleRevision,
     pendingSaveSummary,
     isConfirmDialogOpen,
     requestSave,
     confirmSave,
-    cancelSave
+    cancelSave,
+    discardChangesAndReload,
+    dismissConflict
   } = useWorkflowConfigEditor(loadedConfig, draftConfig, loadWorkflowConfig);
-  const [selectedTabId, setSelectedTabId] = useState<string>(DESIGNER_TAB.flows);
+
+  useUnsavedChangesWarning(hasUnsavedChanges);
+
+  const warningGroups = collectConfigWarnings(draftConfig, loadedConfig.meta.states, instanceRoleNames);
 
   return (
     <div className="widget">
@@ -41,7 +53,7 @@ export const WorkflowDesignerLayout = ({loadedConfig, loadWorkflowConfig}: Workf
         <span className="widget__subtitle">{loadedConfig.configIssueId}</span>
       </header>
 
-      <ValidationWarningList warnings={loadedConfig.warnings} />
+      <ConfigWarningPanel loadWarnings={loadedConfig.warnings} warningGroups={warningGroups} />
 
       <Tabs selected={selectedTabId} onSelect={setSelectedTabId} tabContainerClassName="designer-tabs__content">
         <Tab id={DESIGNER_TAB.flows} title={MESSAGES.flowsTab}>
@@ -61,6 +73,7 @@ export const WorkflowDesignerLayout = ({loadedConfig, loadWorkflowConfig}: Workf
       <SaveConfigToolbar
         isSaving={isSaving}
         hasUnsavedChanges={hasUnsavedChanges}
+        hasStaleRevision={hasStaleRevision}
         saveErrors={saveErrors}
         saveResult={saveResult}
         onSave={requestSave}
@@ -72,6 +85,14 @@ export const WorkflowDesignerLayout = ({loadedConfig, loadWorkflowConfig}: Workf
           isSaving={isSaving}
           onConfirm={confirmSave}
           onCancel={cancelSave}
+        />
+      )}
+
+      {conflict && (
+        <SaveConflictDialog
+          configIssueId={conflict.configIssueId}
+          onDiscardChanges={discardChangesAndReload}
+          onCancel={dismissConflict}
         />
       )}
     </div>

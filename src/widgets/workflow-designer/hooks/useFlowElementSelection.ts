@@ -1,18 +1,27 @@
-import {useState} from 'react';
-
 import type {FlowElementSelection, TransitionRoute} from '../models/flow-graph.model';
+import {useWorkflowConfigStore} from '../stores/workflow-config.store';
 
-export const useFlowElementSelection = (routes: TransitionRoute[], stateNames: string[]) => {
-  const [selectedElement, setSelectedElement] = useState<FlowElementSelection | null>(null);
+const findSelectedRoute = (selectedElement: FlowElementSelection | null, routes: TransitionRoute[]) =>
+  selectedElement?.type === 'route' ? (routes.find(route => route.id === selectedElement.id) ?? null) : null;
 
-  const selectedRoute =
-    selectedElement?.type === 'route' ? (routes.find(route => route.id === selectedElement.id) ?? null) : null;
-  const selectedStateName =
-    selectedElement?.type === 'state' && stateNames.includes(selectedElement.id) ? selectedElement.id : null;
+const findSelectedStateName = (selectedElement: FlowElementSelection | null, stateNames: string[]) =>
+  selectedElement?.type === 'state' && stateNames.includes(selectedElement.id) ? selectedElement.id : null;
 
-  const selectRoute = (routeId: string) => setSelectedElement({type: 'route', id: routeId});
-  const selectState = (stateName: string) => setSelectedElement({type: 'state', id: stateName});
-  const clearSelection = () => setSelectedElement(null);
+export const useFlowElementSelection = (flowName: string, routes: TransitionRoute[], stateNames: string[]) => {
+  const flowElementSelection = useWorkflowConfigStore(state => state.flowElementSelection);
+  const setFlowElementSelection = useWorkflowConfigStore(state => state.setFlowElementSelection);
 
-  return {selectedRoute, selectedStateName, selectRoute, selectState, clearSelection};
+  const selectedElement = flowElementSelection?.flowName === flowName ? flowElementSelection : null;
+
+  const selectRoute = (routeId: string) => setFlowElementSelection({type: 'route', id: routeId, flowName});
+  const selectState = (stateName: string) => setFlowElementSelection({type: 'state', id: stateName, flowName});
+  const clearSelection = () => setFlowElementSelection(null);
+
+  return {
+    selectedRoute: findSelectedRoute(selectedElement, routes),
+    selectedStateName: findSelectedStateName(selectedElement, stateNames),
+    selectRoute,
+    selectState,
+    clearSelection
+  };
 };

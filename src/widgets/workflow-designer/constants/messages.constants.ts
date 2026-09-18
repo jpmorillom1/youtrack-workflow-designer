@@ -1,6 +1,7 @@
 import {FLOW_CONFIG_FIELD_NAME} from './workflow.constants';
 
 const DIRECTION_ARROW = '→';
+const BREADCRUMB_SEPARATOR = '›';
 
 export const MESSAGES = {
   registeringHost: 'Conectando con YouTrack…',
@@ -13,6 +14,27 @@ export const MESSAGES = {
     `Crea un issue con el resumen "${summary}" y un campo de texto "${FLOW_CONFIG_FIELD_NAME}". Es el mismo issue que leen los workflow rules.`,
   loadError: 'No se pudo cargar la configuración',
   configWarnings: 'Advertencias de la configuración',
+  configWarningsTitle: (warningCount: number) => `Advertencias (${warningCount})`,
+  configWarningsHint: 'No bloquean el guardado.',
+  loadWarningsTitle: 'Avisos al cargar la configuración',
+  warningGroupTitles: {
+    'state-not-in-bundle': 'Estados fuera del bundle del proyecto',
+    'flow-without-initial': 'Flujos sin estado inicial',
+    'unreachable-state': 'Estados inalcanzables desde el inicial',
+    'transition-without-roles': 'Transiciones sin roles',
+    'unknown-role': 'Roles que no existen en esta instancia'
+  },
+  warningGroupHints: {
+    'state-not-in-bundle':
+      'El campo de estado del proyecto no tiene estos valores, así que el rule no podrá aplicarlos aquí.',
+    'flow-without-initial': 'Sin estado inicial no se sabe desde dónde empieza el flujo en el diagrama.',
+    'unreachable-state': 'Ninguna transición llega a estos estados partiendo del inicial.',
+    'transition-without-roles': 'Sin roles, cualquier usuario puede ejecutarlas.',
+    'unknown-role': 'Los roles se leen de la instancia; revisa el nombre o el permiso de lectura de roles.'
+  },
+  warningItemLabel: (flowName: string | null, label: string) =>
+    flowName === null ? label : `${flowName} ${BREADCRUMB_SEPARATOR} ${label}`,
+  goToWarningTarget: 'Ir al elemento',
   designerTitle: 'Workflow Designer',
   flowsTab: 'Flujos',
   issueTypesTab: 'Tipos de issue',
@@ -113,8 +135,15 @@ export const MESSAGES = {
   countDelta: (fromCount: number, toCount: number, signedDelta: string) =>
     `${fromCount} ${DIRECTION_ARROW} ${toCount} (${signedDelta})`,
   confirmAccept: 'Guardar cambios',
-  saveConflict:
-    'Alguien modificó el issue mientras editabas. Se recargó la versión actual; revisa los cambios y vuelve a guardar.',
+  conflictTitle: 'Conflicto al guardar',
+  conflictLead: (configIssueId: string) =>
+    `El issue ${configIssueId} cambió desde que abriste el designer, así que no se guardó nada.`,
+  conflictDescription:
+    'Podés descartar tus cambios y traer la versión del servidor, o cancelar y copiar tu configuración desde la pestaña JSON antes de recargar.',
+  conflictDiscardAndReload: 'Descartar mis cambios y recargar',
+  conflictPending:
+    'El issue de configuración cambió desde que abriste el designer: volver a guardar fallará igual. Copia tu JSON antes de recargar.',
+  unsavedChangesPrompt: 'Hay cambios sin guardar en el designer.',
   saveErrors: 'No se pudo guardar',
   savedSummary: (characterCount: number, transitionCount: number) =>
     `Configuración guardada · ${characterCount} caracteres · ${transitionCount} transiciones`,

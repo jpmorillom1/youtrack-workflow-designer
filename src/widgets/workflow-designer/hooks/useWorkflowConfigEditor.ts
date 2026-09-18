@@ -9,11 +9,18 @@ export const useWorkflowConfigEditor = (
   draftConfig: WorkflowConfig,
   loadWorkflowConfig: () => Promise<WorkflowBootstrapResponse | null>
 ) => {
-  const {isSaving, errors, saveResult, pendingSaveSummary, saveConfig, dismissSaveFeedback} = useWorkflowConfigSave(
-    loadedConfig,
-    draftConfig,
-    loadWorkflowConfig
-  );
+  const {
+    isSaving,
+    errors,
+    saveResult,
+    conflict,
+    hasStaleRevision,
+    pendingSaveSummary,
+    saveConfig,
+    discardChangesAndReload,
+    dismissConflict,
+    dismissSaveFeedback
+  } = useWorkflowConfigSave(loadedConfig, draftConfig, loadWorkflowConfig);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
 
   const requestSave = () => {
@@ -32,10 +39,14 @@ export const useWorkflowConfigEditor = (
     isSaving,
     errors,
     saveResult,
+    conflict,
+    hasStaleRevision,
     pendingSaveSummary,
     isConfirmDialogOpen,
     requestSave,
     confirmSave,
-    cancelSave
+    cancelSave,
+    discardChangesAndReload,
+    dismissConflict
   };
 };

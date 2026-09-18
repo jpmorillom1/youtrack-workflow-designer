@@ -1,6 +1,8 @@
 import {create} from 'zustand';
 
-import type {StatePositions} from '../models/flow-graph.model';
+import {DESIGNER_TAB} from '../constants/workflow.constants';
+import type {ConfigWarningTarget} from '../models/config-warning.model';
+import type {FlowElementSelection, StatePositions} from '../models/flow-graph.model';
 import type {WorkflowBootstrapResponse} from '../models/workflow-bootstrap.model';
 import type {StatePosition, TransitionPatch, WorkflowConfig} from '../models/workflow-config.model';
 import {
@@ -20,17 +22,25 @@ import {setIssueTypeFlow, setSuperRoles} from '../utils/workflow-config-edit.uti
 
 export type WorkflowBootstrapState = {status: 'loading'} | WorkflowBootstrapResponse;
 
+export type FlowElementSelectionState = FlowElementSelection & {flowName: string};
+
 interface WorkflowConfigStoreState {
   bootstrap: WorkflowBootstrapState;
   draftConfig: WorkflowConfig | null;
   hasUnsavedChanges: boolean;
   roleNames: string[];
+  instanceRoleNames: string[];
+  selectedTabId: string;
   preferredFlowName: string | null;
+  flowElementSelection: FlowElementSelectionState | null;
   jsonEditorText: string | null;
   applyBootstrapResponse: (response: WorkflowBootstrapResponse) => void;
   setLoadError: (message: string) => void;
-  addRoleNames: (roleNames: string[]) => void;
+  setInstanceRoleNames: (roleNames: string[]) => void;
+  setSelectedTabId: (tabId: string) => void;
   setPreferredFlowName: (flowName: string) => void;
+  setFlowElementSelection: (flowElementSelection: FlowElementSelectionState | null) => void;
+  focusWarningTarget: (target: ConfigWarningTarget) => void;
   setJsonEditorText: (jsonEditorText: string | null) => void;
   replaceDraftConfig: (config: WorkflowConfig) => void;
   setIssueTypeFlow: (issueType: string, flowName: string | null) => void;
@@ -73,7 +83,10 @@ export const useWorkflowConfigStore = create<WorkflowConfigStoreState>((set, get
     draftConfig: null,
     hasUnsavedChanges: false,
     roleNames: [],
+    instanceRoleNames: [],
+    selectedTabId: DESIGNER_TAB.flows,
     preferredFlowName: null,
+    flowElementSelection: null,
     jsonEditorText: null,
 
     applyBootstrapResponse: response =>
@@ -81,6 +94,7 @@ export const useWorkflowConfigStore = create<WorkflowConfigStoreState>((set, get
         bootstrap: response,
         draftConfig: response.status === 'ready' ? response.config : null,
         hasUnsavedChanges: false,
+        flowElementSelection: null,
         jsonEditorText: null,
         roleNames:
           response.status === 'ready' ? mergeSortedNames(state.roleNames, response.meta.rolesInUse) : state.roleNames
@@ -91,12 +105,28 @@ export const useWorkflowConfigStore = create<WorkflowConfigStoreState>((set, get
         bootstrap: {status: 'error', error: message},
         draftConfig: null,
         hasUnsavedChanges: false,
+        flowElementSelection: null,
         jsonEditorText: null
       }),
 
-    addRoleNames: roleNames => set(state => ({roleNames: mergeSortedNames(state.roleNames, roleNames)})),
+    setInstanceRoleNames: roleNames =>
+      set(state => ({instanceRoleNames: roleNames, roleNames: mergeSortedNames(state.roleNames, roleNames)})),
+
+    setSelectedTabId: tabId => set({selectedTabId: tabId}),
 
     setPreferredFlowName: flowName => set({preferredFlowName: flowName}),
+
+    setFlowElementSelection: flowElementSelection => set({flowElementSelection}),
+
+    focusWarningTarget: target =>
+      set(state => ({
+        selectedTabId: target.tabId,
+        preferredFlowName: target.flowName ?? state.preferredFlowName,
+        flowElementSelection:
+          target.flowName !== undefined && target.element !== undefined
+            ? {...target.element, flowName: target.flowName}
+            : null
+      })),
 
     setJsonEditorText: jsonEditorText => set({jsonEditorText}),
 

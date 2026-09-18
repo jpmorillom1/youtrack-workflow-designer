@@ -47,8 +47,37 @@ body {
   font: var(--ring-font-smaller);
 }
 
+.warning-panel__title {
+  margin: 0 0 var(--ring-unit);
+  font-weight: bold;
+}
+
+.warning-panel__hint {
+  margin-left: var(--ring-unit);
+  color: var(--ring-secondary-color);
+  font-weight: normal;
+}
+
 .warning-panel__list {
   margin: 0;
+  padding-left: calc(var(--ring-unit) * 2);
+}
+
+.warning-group + .warning-group {
+  margin-top: calc(var(--ring-unit) / 2);
+}
+
+.warning-group summary {
+  cursor: pointer;
+}
+
+.warning-group__hint {
+  margin: calc(var(--ring-unit) / 2) 0;
+  color: var(--ring-secondary-color);
+}
+
+.warning-group .warning-panel__list {
+  list-style: none;
   padding-left: calc(var(--ring-unit) * 2);
 }
 
@@ -485,6 +514,12 @@ body {
 
 .action-bar__success {
   color: var(--ring-success-color);
+  font: var(--ring-font-smaller);
+}
+
+.action-bar__stale-revision {
+  margin: 0;
+  color: var(--ring-warning-color);
   font: var(--ring-font-smaller);
 }
 

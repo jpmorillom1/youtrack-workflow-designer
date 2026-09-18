@@ -7,6 +7,7 @@ import type {SaveConfigResult} from '../../../models/workflow-config-save.model'
 interface SaveConfigToolbarProps {
   isSaving: boolean;
   hasUnsavedChanges: boolean;
+  hasStaleRevision: boolean;
   saveErrors: string[];
   saveResult: SaveConfigResult | null;
   onSave: () => void;
@@ -15,13 +16,14 @@ interface SaveConfigToolbarProps {
 export const SaveConfigToolbar = ({
   isSaving,
   hasUnsavedChanges,
+  hasStaleRevision,
   saveErrors,
   saveResult,
   onSave
 }: SaveConfigToolbarProps) => (
   <div className="save-bar">
     <div className="action-bar">
-      <Button primary loader={isSaving} onClick={onSave}>
+      <Button primary loader={isSaving} disabled={!hasUnsavedChanges || isSaving} onClick={onSave}>
         {isSaving ? MESSAGES.saving : MESSAGES.save}
       </Button>
 
@@ -33,6 +35,8 @@ export const SaveConfigToolbar = ({
         </span>
       )}
     </div>
+
+    {hasStaleRevision && <p className="action-bar__stale-revision">{MESSAGES.conflictPending}</p>}
 
     <ErrorMessageList title={MESSAGES.saveErrors} errorMessages={saveErrors} />
   </div>

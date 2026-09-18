@@ -15,9 +15,17 @@ interface SaveConfigState {
   isSaving: boolean;
   errors: string[];
   saveResult: SaveConfigResult | null;
+  conflict: LoadedConfigResponse | null;
+  hasStaleRevision: boolean;
 }
 
-const IDLE_SAVE_STATE: SaveConfigState = {isSaving: false, errors: [], saveResult: null};
+const IDLE_SAVE_STATE: SaveConfigState = {
+  isSaving: false,
+  errors: [],
+  saveResult: null,
+  conflict: null,
+  hasStaleRevision: false
+};
 
 const readSaveErrorPayload = (error: unknown): SaveConfigErrorPayload => {
   if (typeof error !== 'object' || error === null) {
@@ -35,6 +43,14 @@ const toSaveErrors = (error: unknown): string[] => {
     return [payload.message];
   }
   return [toErrorMessage(error)];
+};
+
+const readConflict = (error: unknown): LoadedConfigResponse | null => {
+  const payload = readSaveErrorPayload(error);
+  if (payload.error !== CONFLICT_ERROR_CODE || payload.current?.status !== 'ready') {
+    return null;
+  }
+  return payload.current;
 };
 
 const detectTruncation = (reloaded: WorkflowBootstrapResponse | null, saveResult: SaveConfigResult): string | null => {
@@ -61,29 +77,40 @@ export const useWorkflowConfigSave = (
   );
 
   const saveConfig = async () => {
-    setSaveState({isSaving: true, errors: [], saveResult: null});
+    setSaveState(state => ({...state, isSaving: true, errors: [], saveResult: null}));
     try {
       const saveResult = await saveWorkflowConfig(host, draftConfig, loadedConfig.revision);
       const reloaded = await loadWorkflowConfig();
       const truncationError = detectTruncation(reloaded, saveResult);
 
       setSaveState({
-        isSaving: false,
+        ...IDLE_SAVE_STATE,
         errors: truncationError ? [truncationError] : [],
         saveResult: truncationError ? null : saveResult
       });
     } catch (error) {
-      const payload = readSaveErrorPayload(error);
-      if (payload.error === CONFLICT_ERROR_CODE && payload.current) {
-        applyBootstrapResponse(payload.current);
-        setSaveState({isSaving: false, errors: [MESSAGES.saveConflict], saveResult: null});
+      const conflict = readConflict(error);
+      if (conflict) {
+        // El borrador no se toca: el usuario decide en `SaveConflictDialog` si lo descarta.
+        setSaveState({...IDLE_SAVE_STATE, conflict, hasStaleRevision: true});
         return;
       }
-      setSaveState({isSaving: false, errors: toSaveErrors(error), saveResult: null});
+      setSaveState(state => ({...state, isSaving: false, errors: toSaveErrors(error), saveResult: null}));
     }
   };
 
-  const dismissSaveFeedback = () => setSaveState(IDLE_SAVE_STATE);
+  const discardChangesAndReload = () => {
+    const {conflict} = saveState;
+    if (conflict) {
+      applyBootstrapResponse(conflict);
+    }
+    setSaveState(IDLE_SAVE_STATE);
+  };
 
-  return {...saveState, pendingSaveSummary, saveConfig, dismissSaveFeedback};
+  const dismissConflict = () => setSaveState(state => ({...state, conflict: null}));
+
+  const dismissSaveFeedback = () =>
+    setSaveState(state => ({...IDLE_SAVE_STATE, hasStaleRevision: state.hasStaleRevision}));
+
+  return {...saveState, pendingSaveSummary, saveConfig, discardChangesAndReload, dismissConflict, dismissSaveFeedback};
 };

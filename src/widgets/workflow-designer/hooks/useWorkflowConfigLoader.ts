@@ -11,7 +11,7 @@ export const useWorkflowConfigLoader = () => {
   const host = useYouTrackHost();
   const applyBootstrapResponse = useWorkflowConfigStore(state => state.applyBootstrapResponse);
   const setLoadError = useWorkflowConfigStore(state => state.setLoadError);
-  const addRoleNames = useWorkflowConfigStore(state => state.addRoleNames);
+  const setInstanceRoleNames = useWorkflowConfigStore(state => state.setInstanceRoleNames);
 
   const latestLoadIdRef = useRef(0);
 
@@ -43,8 +43,8 @@ export const useWorkflowConfigLoader = () => {
   }, [loadWorkflowConfig]);
 
   useEffect(() => {
-    getRoleNames(host).then(addRoleNames, () => undefined);
-  }, [host, addRoleNames]);
+    getRoleNames(host).then(setInstanceRoleNames, () => undefined);
+  }, [host, setInstanceRoleNames]);
 
   return {loadWorkflowConfig};
 };

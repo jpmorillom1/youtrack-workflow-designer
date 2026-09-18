@@ -25,6 +25,7 @@ export const FlowEditor = ({flowName, transitions, flowDesigner, projectStateNam
   const routes = groupTransitionsByRoute(transitions);
   const {stateNames, routeEndpoints, statePositions} = useFlowLayout(routes, flowDesigner);
   const {selectedRoute, selectedStateName, selectRoute, selectState, clearSelection} = useFlowElementSelection(
+    flowName,
     routes,
     stateNames
   );
